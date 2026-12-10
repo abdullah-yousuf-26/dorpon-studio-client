@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { AccountLinks } from "@/components/session-actions";
 
 export default function Home() {
   return (
@@ -15,9 +16,12 @@ export default function Home() {
           fetchPriority="high"
           className="h-auto w-full"
         />
-        <p className="border-t border-[#B8893D]/30 px-5 py-4 text-center font-medium">
+        <p className="border-t border-[#B8893D]/30 px-5 pt-4 text-center font-medium">
           Salon appointment booking
         </p>
+        <nav aria-label="Account" className="flex flex-wrap justify-center gap-3 px-5 pb-5 pt-3">
+          <AccountLinks />
+        </nav>
       </section>
     </main>
   );
