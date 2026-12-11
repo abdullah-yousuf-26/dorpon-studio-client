@@ -1,14 +1,25 @@
 import { AuthForm } from "@/components/auth-form";
+import { serviceReturnPath } from "@/lib/service-navigation";
 
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ reason?: string }>;
+  searchParams: Promise<{ reason?: string; next?: string }>;
 }) {
-  const { reason } = await searchParams;
-  const error = reason === "blocked"
-    ? "This account cannot access the dashboard. Sign in with a different account."
-    : reason === "google" ? "Google sign-in could not finish. Please try again." : "";
+  const { reason, next } = await searchParams;
 
-  return <AuthForm mode="sign-in" initialError={error} />;
+  const error =
+    reason === "blocked"
+      ? "This account cannot access Dorpon Studio’s protected services."
+      : reason === "google"
+        ? "Google sign-in could not finish. Please try again."
+        : "";
+
+  return (
+    <AuthForm
+      mode="sign-in"
+      initialError={error}
+      returnTo={serviceReturnPath(next)}
+    />
+  );
 }

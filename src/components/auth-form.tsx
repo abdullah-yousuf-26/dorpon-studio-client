@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
+import { authPath } from "@/lib/service-navigation";
 
 const fieldClass =
   "mt-1 block w-full rounded-xl border border-[#092C21]/25 px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#092C21]";
@@ -11,10 +12,12 @@ const fieldClass =
 type AuthFormProps = {
   mode: "sign-in" | "sign-up";
   initialError?: string;
+  returnTo?: string;
 };
 
-export function AuthForm({ mode, initialError = "" }: AuthFormProps) {
+export function AuthForm({ mode, initialError = "", returnTo }: AuthFormProps) {
   const isSignUp = mode === "sign-up";
+  const destination = returnTo ?? "/dashboard";
   const [error, setError] = useState(initialError);
   const [pending, setPending] = useState<"email" | "google" | null>(null);
 
@@ -43,7 +46,7 @@ export function AuthForm({ mode, initialError = "" }: AuthFormProps) {
         return;
       }
 
-      window.location.replace("/dashboard");
+      window.location.replace(destination);
     } catch {
       setError("Could not reach the server. Please try again.");
     } finally {
@@ -58,8 +61,8 @@ export function AuthForm({ mode, initialError = "" }: AuthFormProps) {
     try {
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
-        errorCallbackURL: "/sign-in?reason=google",
+        callbackURL: destination,
+        errorCallbackURL: authPath("/sign-in", returnTo, "google"),
       });
 
       if (result.error) {
@@ -73,11 +76,11 @@ export function AuthForm({ mode, initialError = "" }: AuthFormProps) {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-[#F8F2E6] p-5 text-[#092C21]">
+    <main className="grid min-h-[65vh] place-items-center bg-[#F8F2E6] p-5 text-[#092C21]">
       <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-[#B8893D]/40 bg-white shadow-sm md:grid-cols-2">
         <div className="hidden place-items-center bg-[#F8F2E6] p-6 md:grid">
           <Image
-            src="/dorpon-logo.webp"
+            src="/dorpon-logo.png"
             width={1536}
             height={1024}
             sizes="420px"
@@ -175,7 +178,7 @@ export function AuthForm({ mode, initialError = "" }: AuthFormProps) {
           <p className="mt-5 text-sm">
             {isSignUp ? "Already have an account? " : "New to Dorpon Studio? "}
             <Link
-              href={isSignUp ? "/sign-in" : "/sign-up"}
+              href={authPath(isSignUp ? "/sign-in" : "/sign-up", returnTo)}
               className="font-semibold underline underline-offset-4"
             >
               {isSignUp ? "Sign in" : "Create an account"}

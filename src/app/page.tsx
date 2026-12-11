@@ -1,27 +1,113 @@
 import Image from "next/image";
-import { AccountLinks } from "@/components/session-actions";
+import Link from "next/link";
+import { ServiceCard } from "@/components/service-card";
+import { catalogPath, getCatalog } from "@/lib/catalog";
 
-export default function Home() {
+const bookingSteps = [
+  {
+    title: "Choose a service",
+    body: "Compare treatments, prices, and how much time to set aside.",
+  },
+  {
+    title: "Request a time",
+    body: "Sign in, pick your service, and send the studio an appointment request.",
+  },
+  {
+    title: "Check your dashboard",
+    body: "See when your request is confirmed and find your payment details there.",
+  },
+];
+
+export default async function Home() {
+  const catalog = await getCatalog({ limit: "6" });
+
   return (
-    <main className="grid min-h-dvh place-items-center bg-[#F8F2E6] p-6 text-[#092C21]">
-      <section className="w-full max-w-2xl overflow-hidden rounded-3xl border border-[#B8893D]/40 bg-white shadow-sm">
-        <h1 className="sr-only">Dorpon Studio</h1>
-        <Image
-          src="/dorpon-logo.png"
-          alt="Salon emblem with the tagline Look good. Feel great."
-          width={1536}
-          height={1024}
-          sizes="(max-width: 720px) calc(100vw - 48px), 672px"
-          loading="eager"
-          fetchPriority="high"
-          className="h-auto w-full"
-        />
-        <p className="border-t border-[#B8893D]/30 px-5 pt-4 text-center font-medium">
-          Salon appointment booking
-        </p>
-        <nav aria-label="Account" className="flex flex-wrap justify-center gap-3 px-5 pb-5 pt-3">
-          <AccountLinks />
-        </nav>
+    <main>
+      <section className="hero" aria-labelledby="home-heading">
+        <div className="hero-photo">
+          <Image
+            src="/catalog/studio.jpg"
+            alt="Warmly lit salon with mirrors and styling chairs"
+            fill
+            sizes="(max-width: 720px) 100vw, 58vw"
+            preload
+          />
+        </div>
+
+        <div className="site-container hero-inner">
+          <div className="hero-copy">
+            <p className="eyebrow">Hair &amp; beauty studio · Dhaka</p>
+            <h1 id="home-heading">
+              Look good.<br /><em>Feel great.</em>
+            </h1>
+            <p className="hero-description">
+              From a fresh cut to a quiet moment of care, find the salon service that feels right for you.
+            </p>
+            <Link href="/services" className="button button-gold">
+              Explore salon services <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="site-container section-space" aria-labelledby="featured-heading">
+        <div className="section-heading">
+          <h2 id="featured-heading">Featured services</h2>
+          <Link href="/services" className="text-link">
+            View all services <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+
+        {catalog?.services.length ? (
+          <div className="service-grid">
+            {catalog.services.map((service) => <ServiceCard key={service.id} service={service} />)}
+          </div>
+        ) : (
+          <p className="empty-state">
+            {catalog
+              ? "Services will appear here when the studio adds them."
+              : "The catalog is temporarily unavailable. Please try again soon."}
+          </p>
+        )}
+      </section>
+
+      {Boolean(catalog?.categories.length) && (
+        <section className="category-section" aria-labelledby="category-heading">
+          <div className="site-container section-space">
+            <div className="section-heading">
+              <h2 id="category-heading">Explore by category</h2>
+            </div>
+
+            <ul className="category-grid">
+              {catalog?.categories.map((category) => (
+                <li key={category}>
+                  <Link href={catalogPath({ category })}>
+                    {category} <span aria-hidden="true">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <section
+        id="how-it-works"
+        className="site-container section-space booking-section"
+        aria-labelledby="booking-heading"
+      >
+        <div className="section-heading">
+          <h2 id="booking-heading">How booking works</h2>
+        </div>
+
+        <ol className="booking-steps">
+          {bookingSteps.map((step) => (
+            <li key={step.title}>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </li>
+          ))}
+        </ol>
       </section>
     </main>
   );

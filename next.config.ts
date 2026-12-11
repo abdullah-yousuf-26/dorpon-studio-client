@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "i.ibb.co", pathname: "/**" }],
+  },
   async rewrites() {
     return [
       {
