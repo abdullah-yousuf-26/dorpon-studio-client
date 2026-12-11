@@ -13,6 +13,7 @@ export default async function RoleDashboardPage({
   if (role !== "admin" && role !== "customer") notFound();
 
   const user = await getDashboardUser();
+
   if (user.role !== role) redirect(`/dashboard/${user.role}`);
 
   return (
@@ -28,6 +29,18 @@ export default async function RoleDashboardPage({
 
         <p className="mt-3">Welcome, {user.name}.</p>
         <p className="mb-6 mt-1 text-sm">{user.email}</p>
+
+        {role === "admin" && (
+          <nav className="mb-6 flex flex-wrap gap-3" aria-label="Admin tools">
+            <Link href="/dashboard/admin/services" className="button button-primary">
+              Manage services
+            </Link>
+            <Link href="/dashboard/admin/users" className="button button-outline">
+              Manage users
+            </Link>
+          </nav>
+        )}
+
         <SignOutButton />
       </section>
     </main>
