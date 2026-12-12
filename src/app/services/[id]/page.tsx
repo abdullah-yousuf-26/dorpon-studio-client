@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatPrice, serviceImage, type SalonService } from "@/lib/catalog";
-import { authenticatedApiFetch } from "@/lib/dashboard-user";
+import { authenticatedApiFetch, getDashboardUser } from "@/lib/dashboard-user";
 import { serviceReturnPath } from "@/lib/service-navigation";
 
 export const metadata = { title: "Service details" };
@@ -23,6 +23,7 @@ export default async function ServiceDetailsPage({
   if (!response.ok) throw new Error("Could not load this service.");
 
   const { service } = (await response.json()) as { service: SalonService };
+  const user = await getDashboardUser();
 
   return (
     <main className="site-container catalog-page">
@@ -58,6 +59,12 @@ export default async function ServiceDetailsPage({
               <dd>{service.duration} minutes</dd>
             </div>
           </dl>
+
+          {user.role === "customer" && (
+            <Link href={path + "/book"} className="button button-primary mt-6">
+              Request appointment
+            </Link>
+          )}
         </div>
       </article>
     </main>
