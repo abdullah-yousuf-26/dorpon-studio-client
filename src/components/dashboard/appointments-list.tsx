@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { updateAppointmentStatus } from "@/app/dashboard/appointment-actions";
+import { startAppointmentCheckout } from "@/app/dashboard/customer/payments/actions";
 import { AdminFeedback, AdminSubmit } from "@/components/admin/feedback";
 import { AdminPagination } from "@/components/admin/pagination";
 import { adminId, type AdminList } from "@/lib/admin";
@@ -40,6 +41,14 @@ export async function AppointmentsList({
         <h1>{role === "admin" ? "Manage appointments" : "My appointments"}</h1>
         <p>{list.total} appointment {list.total === 1 ? "request" : "requests"}</p>
       </header>
+
+      {(search.result === "checkoutFailed" || search.result === "checkoutChanged") && (
+        <p role="alert" className="mb-4 rounded-xl border border-[#D9D2C2] bg-[#F8F2E6] p-4 text-sm">
+          {search.result === "checkoutChanged"
+            ? "Checkout is unavailable for this appointment. Refresh and check its payment status."
+            : "We couldn’t open Stripe Checkout. Please try again."}
+        </p>
+      )}
 
       {appointment && (
         <section
@@ -111,6 +120,13 @@ export async function AppointmentsList({
                 >
                   View details
                 </Link>
+
+                {role === "customer" && item.status === "confirmed" && item.paymentStatus === "unpaid" && (
+                  <form action={startAppointmentCheckout}>
+                    <input type="hidden" name="id" value={item.id} />
+                    <AdminSubmit>Pay Now</AdminSubmit>
+                  </form>
+                )}
 
                 {(item.status === "pending" || (role === "admin" && item.status === "confirmed")) && (
                   <form action={updateAppointmentStatus} className="flex flex-wrap gap-2">
