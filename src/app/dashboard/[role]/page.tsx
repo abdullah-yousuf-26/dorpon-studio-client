@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { SignOutButton } from "@/components/session-actions";
+import { dashboardData, type AppointmentSummary } from "@/lib/dashboard";
 import { getDashboardUser } from "@/lib/dashboard-user";
 
 export default async function RoleDashboardPage({
@@ -9,40 +8,41 @@ export default async function RoleDashboardPage({
   params: Promise<{ role: string }>;
 }) {
   const { role } = await params;
-
-  if (role !== "admin" && role !== "customer") notFound();
+  if (role !== "customer" && role !== "admin") notFound();
 
   const user = await getDashboardUser();
+  if (user.role !== role) redirect("/dashboard/" + user.role);
 
-  if (user.role !== role) redirect(`/dashboard/${user.role}`);
+  const stats = await dashboardData<AppointmentSummary>("/api/appointments/summary");
+
+  const cards = [
+    { label: "Appointment requests", value: stats.total },
+    { label: "Pending", value: stats.pending },
+    { label: "Confirmed", value: stats.confirmed },
+    ...(role === "admin"
+      ? [
+          { label: "Registered customers", value: stats.customers },
+          { label: "Active services", value: stats.activeServices },
+          { label: "Successful payments", value: stats.paid },
+        ]
+      : [{ label: "Cancelled", value: stats.cancelled }]),
+  ];
 
   return (
-    <main className="min-h-[65vh] bg-[#F8F2E6] p-6 text-[#092C21]">
-      <section className="mx-auto max-w-3xl rounded-3xl border border-[#B8893D]/40 bg-white p-6 sm:p-10">
-        <Link href="/" className="text-sm font-semibold underline underline-offset-4">
-          Dorpon Studio
-        </Link>
+    <section>
+      <header className="page-heading">
+        <h1>{role === "admin" ? "Admin dashboard" : "Customer dashboard"}</h1>
+        <p>Welcome, {user.name}.</p>
+      </header>
 
-        <h1 className="mt-5 text-3xl font-semibold">
-          {role === "admin" ? "Admin dashboard" : "Customer dashboard"}
-        </h1>
-
-        <p className="mt-3">Welcome, {user.name}.</p>
-        <p className="mb-6 mt-1 text-sm">{user.email}</p>
-
-        {role === "admin" && (
-          <nav className="mb-6 flex flex-wrap gap-3" aria-label="Admin tools">
-            <Link href="/dashboard/admin/services" className="button button-primary">
-              Manage services
-            </Link>
-            <Link href="/dashboard/admin/users" className="button button-outline">
-              Manage users
-            </Link>
-          </nav>
-        )}
-
-        <SignOutButton />
-      </section>
-    </main>
+      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {cards.map(({ label, value }) => (
+          <div key={label} className="rounded-2xl border border-[#D9D2C2] bg-white p-5">
+            <dt className="text-sm font-medium text-[#4F6055]">{label}</dt>
+            <dd className="mt-2 text-3xl font-semibold">{value ?? 0}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
