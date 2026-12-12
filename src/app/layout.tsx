@@ -1,10 +1,9 @@
-<html lang="en" data-scroll-behavior="smooth"></html>
-
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "@fontsource-variable/dm-sans/index.css";
+import { Toaster } from "sonner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -16,11 +15,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <SiteHeader />
         <div className="site-content">{children}</div>
         <SiteFooter />
+        <Toaster position="top-right" richColors closeButton />
       </body>
     </html>
   );
