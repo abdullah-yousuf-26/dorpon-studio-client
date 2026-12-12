@@ -18,6 +18,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       ? [
           { href: base + "/services", label: "Manage services" },
           { href: base + "/users", label: "Manage users" },
+          { href: base + "/transactions", label: "Transactions" },
         ]
       : []),
     { href: "/dashboard/profile", label: "My profile" },
