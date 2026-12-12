@@ -11,6 +11,10 @@ const notices: Record<string, string> = {
   deleted: "Service deleted from the catalog.",
   blocked: "Customer blocked.",
   unblocked: "Customer unblocked.",
+  requested: "Appointment requested.",
+  confirmed: "Appointment confirmed.",
+  cancelled: "Appointment cancelled.",
+  profileSaved: "Profile updated.",
 };
 
 export function AdminFeedback({ result }: { result?: string }) {
@@ -28,14 +32,18 @@ export function AdminFeedback({ result }: { result?: string }) {
 export function AdminSubmit({
   children,
   className = "button button-primary",
+  name,
+  value,
 }: {
   children: ReactNode;
   className?: string;
+  name?: string;
+  value?: string;
 }) {
   const { pending } = useFormStatus();
 
   return (
-    <button type="submit" disabled={pending} className={className}>
+    <button type="submit" disabled={pending} className={className} name={name} value={value}>
       {pending ? "Saving…" : children}
     </button>
   );
