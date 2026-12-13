@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { apiFetch } from "./api";
 import { authPath, serviceReturnPath } from "./service-navigation";
 
@@ -9,6 +10,16 @@ export type DashboardUser = {
   email: string;
   role: "customer" | "admin";
 };
+
+const tokenForRequest = cache(async (cookie: string) => {
+  const response = await apiFetch("/api/auth/token", { cookie });
+
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error("Could not check your session.");
+
+  const { token } = (await response.json()) as { token: string };
+  return token;
+});
 
 export async function authenticatedApiFetch(
   path: string,
@@ -21,12 +32,10 @@ export async function authenticatedApiFetch(
 
   if (!cookie) redirect(signIn);
 
-  const tokenResponse = await apiFetch("/api/auth/token", { cookie });
+  const token = await tokenForRequest(cookie);
 
-  if (tokenResponse.status === 401) redirect(signIn);
-  if (!tokenResponse.ok) throw new Error("Could not check your session.");
+  if (!token) redirect(signIn);
 
-  const { token } = (await tokenResponse.json()) as { token: string };
   const { headers: extraHeaders, ...requestOptions } = options;
   const requestHeaders = new Headers(extraHeaders);
 
@@ -45,11 +54,11 @@ export async function authenticatedApiFetch(
   return response;
 }
 
-export async function getDashboardUser(): Promise<DashboardUser> {
+export const getDashboardUser = cache(async (): Promise<DashboardUser> => {
   const response = await authenticatedApiFetch("/api/account/me");
 
   if (!response.ok) throw new Error("Could not load your account.");
 
   const { user } = (await response.json()) as { user: DashboardUser };
   return user;
-}
+});

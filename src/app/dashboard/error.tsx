@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 
-export default function DashboardError({ reset }: { reset: () => void }) {
+export default function DashboardError({ retry }: { retry: () => void }) {
   return (
     <section className="empty-state">
       <h1 className="text-lg font-semibold">The dashboard could not load</h1>
-      <p className="mt-2">Check that the API is running and try again.</p>
+      <p className="mt-2">Try loading it again in a moment.</p>
 
       <div className="actions-row">
-        <button type="button" className="button button-primary" onClick={reset}>
+        <button type="button" className="button button-primary" onClick={retry}>
           Try again
         </button>
         <Link href="/" className="button button-outline">Go home</Link>
