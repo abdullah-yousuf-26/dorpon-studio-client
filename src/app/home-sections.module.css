@@ -1,0 +1,1097 @@
+/* =========================================
+   DORPON STUDIO — HOMEPAGE SECTIONS
+========================================= */
+
+.container {
+  width: min(calc(100% - 5rem), 1280px);
+  margin-inline: auto;
+}
+
+/* =========================================
+   COMMON SECTION HEADINGS
+========================================= */
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+
+  margin-bottom: 0.75rem;
+
+  color: var(--forest-green, #005C47);
+
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+
+  width: 2rem;
+  height: 2px;
+
+  background: var(--forest-green, #005C47);
+}
+
+.sectionTitle {
+  margin-bottom: 0.65rem;
+
+  color: var(--dorpon-dark, #092C21);
+
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(2.8rem, 4.5vw, 4.6rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.sectionDescription {
+  max-width: 34rem;
+
+  color: var(--muted, #4F6055);
+
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+/* =========================================
+   FEATURED SERVICES SECTION
+========================================= */
+
+.featuredSection {
+  padding-block: clamp(3rem, 5.5vw, 5.5rem);
+
+  background: var(--cream, #FCF9F2);
+}
+
+.featuredHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+/* View all services button */
+
+.viewAllButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+  gap: 0.8rem;
+
+  min-height: 3rem;
+  padding: 0.8rem 1.4rem;
+
+  background: var(--forest-green, #005C47);
+  color: #FFFFFF;
+
+  border: 1px solid transparent;
+  border-radius: 100px;
+
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+
+  box-shadow: 0 5px 15px rgba(9, 44, 33, 0.12);
+
+  transition:
+    background 300ms ease,
+    color 300ms ease,
+    transform 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.viewAllButton:hover {
+  background: var(--crest-yellow, #E0F354);
+  color: var(--dorpon-dark, #092C21);
+
+  transform: translateY(-3px);
+
+  box-shadow: 0 8px 20px rgba(9, 44, 33, 0.15);
+}
+
+.viewAllButton svg {
+  flex-shrink: 0;
+
+  transition: transform 300ms ease;
+}
+
+.viewAllButton:hover svg {
+  transform: translateX(4px);
+}
+
+/* =========================================
+   FEATURED SERVICES GRID
+========================================= */
+
+.serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 1.35rem;
+}
+
+/* Service card */
+
+.serviceCard {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: var(--panel, #FFFDF8);
+
+  border: 1px solid rgba(9, 44, 33, 0.09);
+  border-radius: 1rem;
+
+  box-shadow: 0 5px 18px rgba(9, 44, 33, 0.07);
+
+  transition:
+    transform 350ms ease,
+    box-shadow 350ms ease,
+    border-color 350ms ease;
+}
+
+.serviceCard:hover {
+  transform: translateY(-5px);
+
+  border-color: rgba(0, 92, 71, 0.35);
+
+  box-shadow: 0 14px 30px rgba(9, 44, 33, 0.12);
+}
+
+/* Service image */
+
+.serviceImage {
+  position: relative;
+
+  width: 100%;
+  aspect-ratio: 16 / 8.5;
+
+  overflow: hidden;
+
+  background: var(--paper, #F8F2E6);
+}
+
+.serviceImage img {
+  object-fit: cover;
+  object-position: center;
+
+  transition: transform 550ms ease;
+}
+
+.serviceCard:hover .serviceImage img {
+  transform: scale(1.06);
+}
+
+/* Card content */
+
+.serviceBody {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+  gap: 0.9rem;
+
+  padding: 1rem;
+}
+
+.serviceInfo {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 0.8rem;
+}
+
+.serviceIcon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 3rem;
+  height: 3rem;
+
+  background: rgba(224, 243, 84, 0.35);
+  color: var(--forest-green, #005C47);
+
+  border-radius: 50%;
+
+  transition:
+    background 300ms ease,
+    color 300ms ease;
+}
+
+.serviceCard:hover .serviceIcon {
+  background: var(--forest-green, #005C47);
+  color: var(--crest-yellow, #E0F354);
+}
+
+.serviceText {
+  flex: 1;
+  min-width: 0;
+}
+
+.serviceText h3 {
+  margin-bottom: 0.35rem;
+
+  color: var(--dorpon-dark, #092C21);
+
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  font-weight: 650;
+  line-height: 1.35;
+
+  overflow-wrap: anywhere;
+}
+
+.serviceText p {
+  color: var(--muted, #4F6055);
+
+  font-size: 0.85rem;
+  line-height: 1.55;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   SERVICE CARD FOOTER
+========================================= */
+
+.serviceFooter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 0.8rem;
+
+  margin-top: auto;
+  padding-top: 0.85rem;
+
+  border-top: 1px solid rgba(9, 44, 33, 0.1);
+}
+
+.servicePrice {
+  flex-shrink: 0;
+
+  color: var(--dorpon-dark, #092C21);
+
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.serviceDivider {
+  flex: 1;
+  min-width: 0.25rem;
+
+  height: 1px;
+
+  background: rgba(0, 92, 71, 0.15);
+}
+
+.detailsLink {
+  display: inline-flex;
+  align-items: center;
+
+  flex-shrink: 0;
+  gap: 0.35rem;
+
+  min-height: 2.25rem;
+
+  color: var(--forest-green, #005C47);
+
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-decoration: none;
+
+  transition: color 250ms ease;
+}
+
+.detailsLink svg {
+  transition: transform 250ms ease;
+}
+
+.detailsLink:hover {
+  color: var(--dorpon-dark, #092C21);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.detailsLink:hover svg {
+  transform: translateX(4px);
+}
+
+/* =========================================
+   EXPLORE BY CATEGORY
+   Reference image layout
+========================================= */
+
+.categorySection {
+  position: relative;
+  isolation: isolate;
+
+  overflow: hidden;
+
+  min-height: 29rem;
+
+  background: var(--paper, #F8F2E6);
+
+  border-block: 1px solid rgba(9, 44, 33, 0.06);
+
+  display: flex;
+  align-items: center;
+}
+
+/* Left-side content */
+
+.categoryContent {
+  position: relative;
+  z-index: 2;
+
+  width: 65%;
+
+  padding-block: clamp(3rem, 5vw, 4.5rem);
+}
+
+.categoryContent .sectionDescription {
+  margin-bottom: 1.8rem;
+}
+
+/* =========================================
+   CATEGORY BUTTONS GRID
+========================================= */
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 0.85rem;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.categoryGrid li {
+  min-width: 0;
+}
+
+/* Individual category button */
+
+.categoryButton {
+  display: flex;
+  align-items: center;
+
+  gap: 0.65rem;
+
+  width: 100%;
+  height: 100%;
+  min-height: 4rem;
+
+  padding: 0.85rem 1rem;
+
+  background: var(--panel, #FFFDF8);
+  color: var(--dorpon-dark, #092C21);
+
+  border: 1px solid rgba(9, 44, 33, 0.09);
+  border-radius: 1rem;
+
+  box-shadow: 0 4px 12px rgba(9, 44, 33, 0.06);
+
+  text-decoration: none;
+
+  transition:
+    background 300ms ease,
+    color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    transform 300ms ease;
+}
+
+.categoryIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  color: var(--forest-green, #005C47);
+
+  transition: color 300ms ease;
+}
+
+.categoryName {
+  flex: 1;
+  min-width: 0;
+
+  font-size: 0.85rem;
+  font-weight: 650;
+  line-height: 1.35;
+
+  overflow-wrap: anywhere;
+}
+
+.categoryArrow {
+  display: inline-flex;
+
+  flex-shrink: 0;
+  margin-left: auto;
+
+  transition: transform 300ms ease;
+}
+
+/* Category button hover */
+
+.categoryButton:hover {
+  background: var(--forest-green, #005C47);
+  color: #FFFFFF;
+
+  border-color: var(--forest-green, #005C47);
+
+  transform: translateY(-3px);
+
+  box-shadow: 0 8px 18px rgba(9, 44, 33, 0.13);
+}
+
+.categoryButton:hover .categoryIcon {
+  color: var(--crest-yellow, #E0F354);
+}
+
+.categoryButton:hover .categoryArrow {
+  color: var(--crest-yellow, #E0F354);
+
+  transform: translateX(3px);
+}
+
+/* =========================================
+   CATEGORY RIGHT-SIDE IMAGE
+========================================= */
+
+.categoryImage {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 0;
+
+  width: 43%;
+
+  overflow: hidden;
+
+  border-top-left-radius: 55% 85%;
+}
+
+.categoryImage img {
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Soft transition into existing background */
+
+.categoryImage::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  pointer-events: none;
+
+  background: linear-gradient(
+    90deg,
+    var(--paper, #F8F2E6) 0%,
+    rgba(248, 242, 230, 0.7) 12%,
+    rgba(248, 242, 230, 0.15) 35%,
+    transparent 65%
+  );
+}
+
+/* =========================================
+   HOW BOOKING WORKS SECTION
+========================================= */
+
+.bookingSection {
+  padding-block: clamp(3rem, 5.5vw, 5.5rem);
+
+  background: var(--cream, #FCF9F2);
+
+  scroll-margin-top: 6rem;
+}
+
+.bookingLayout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(260px, 0.38fr);
+
+  align-items: center;
+
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+
+.bookingContent {
+  min-width: 0;
+}
+
+/* =========================================
+   CONNECTED BOOKING STEPS
+========================================= */
+
+.bookingSteps {
+  position: relative;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 1.25rem;
+
+  margin: 2rem 0 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.bookingStep {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 1rem;
+
+  min-width: 0;
+
+  text-align: center;
+}
+
+/* Horizontal connecting line */
+
+.bookingStep:not(:last-child)::after {
+  content: "";
+
+  position: absolute;
+
+  top: 2rem;
+  left: 50%;
+
+  width: calc(100% + 1.25rem);
+  height: 2px;
+
+  background: var(--forest-green, #005C47);
+
+  opacity: 0.35;
+}
+
+/* Circular booking icon */
+
+.stepIcon {
+  position: relative;
+  z-index: 1;
+
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 4rem;
+  height: 4rem;
+
+  background: var(--forest-green, #005C47);
+  color: var(--crest-yellow, #E0F354);
+
+  border: 1px solid rgba(9, 44, 33, 0.1);
+  border-radius: 50%;
+
+  box-shadow: 0 4px 10px rgba(9, 44, 33, 0.1);
+
+  transition:
+    transform 300ms ease,
+    background 300ms ease,
+    color 300ms ease;
+}
+
+.bookingStep:hover .stepIcon {
+  transform: translateY(-4px);
+
+  background: var(--crest-yellow, #E0F354);
+  color: var(--dorpon-dark, #092C21);
+}
+
+/* Booking step text */
+
+.stepText h3 {
+  margin-bottom: 0.5rem;
+
+  color: var(--dorpon-dark, #092C21);
+
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.stepText p {
+  max-width: 14rem;
+  margin-inline: auto;
+
+  color: var(--muted, #4F6055);
+
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+/* =========================================
+   RIGHT-SIDE BOOKING CARD
+========================================= */
+
+.bookingCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 19rem;
+
+  gap: 0.9rem;
+
+  padding: 2rem 1.4rem;
+
+  background: var(--forest-green, #005C47);
+  color: #FFFFFF;
+
+  border: 1px solid rgba(9, 44, 33, 0.1);
+  border-radius: 1.5rem;
+
+  text-align: center;
+
+  box-shadow: 0 8px 25px rgba(9, 44, 33, 0.14);
+}
+
+.bookingCardIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 0.4rem;
+
+  color: var(--crest-yellow, #E0F354);
+}
+
+.bookingCard h3 {
+  color: #FFFFFF;
+
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.bookingCard p {
+  color: rgba(255, 255, 255, 0.85);
+
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* Book Now button */
+
+.bookNowButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.8rem;
+
+  min-height: 3rem;
+  padding: 0.8rem 1.65rem;
+
+  margin-top: 0.6rem;
+
+  background: var(--mandarin-orange, #FD550A);
+  color: var(--dorpon-dark, #092C21);
+
+  border-radius: 100px;
+
+  font-size: 0.9rem;
+  font-weight: 750;
+  text-decoration: none;
+
+  transition:
+    background 300ms ease,
+    color 300ms ease,
+    transform 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.bookNowButton:hover {
+  background: var(--crest-yellow, #E0F354);
+
+  transform: translateY(-3px);
+
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.bookNowButton svg {
+  transition: transform 300ms ease;
+}
+
+.bookNowButton:hover svg {
+  transform: translateX(4px);
+}
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+.featuredSection a:focus-visible,
+.categorySection a:focus-visible,
+.bookingSection a:focus-visible {
+  outline: 2px solid var(--forest-green, #005C47);
+  outline-offset: 4px;
+}
+
+.bookingCard a:focus-visible {
+  outline-color: var(--crest-yellow, #E0F354);
+}
+
+/* =========================================
+   SMALL DESKTOP / LAPTOP
+========================================= */
+
+@media (max-width: 1200px) {
+  .container {
+    width: calc(100% - 4rem);
+  }
+
+  .serviceGrid {
+    gap: 1rem;
+  }
+
+  .categoryContent {
+    width: 67%;
+  }
+
+  .categoryButton {
+    padding-inline: 0.8rem;
+  }
+
+  .categoryName {
+    font-size: 0.8rem;
+  }
+
+  .bookingLayout {
+    gap: 1.75rem;
+  }
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 960px) {
+  .container {
+    width: calc(100% - 3rem);
+  }
+
+  /* Two service cards per row */
+
+  .serviceGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Two category buttons per row */
+
+  .categoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .categoryContent {
+    width: 65%;
+  }
+
+  .categoryButton {
+    padding: 0.8rem;
+  }
+
+  .categoryName {
+    font-size: 0.85rem;
+  }
+
+  /* Booking card moves below steps */
+
+  .bookingLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bookingCard {
+    min-height: 17rem;
+
+    margin-top: 0.5rem;
+  }
+
+  .bookingSteps {
+    margin-block: 2rem 1rem;
+  }
+}
+
+/* =========================================
+   MOBILE CATEGORY SECTION
+========================================= */
+
+@media (max-width: 800px) {
+  .categorySection {
+    display: block;
+
+    min-height: 0;
+  }
+
+  .categoryContent {
+    width: 100%;
+
+    padding-block: 3rem 2rem;
+  }
+
+  .categoryImage {
+    position: relative;
+    inset: auto;
+
+    width: 100%;
+    height: 17rem;
+
+    border-radius: 0;
+  }
+
+  .categoryImage img {
+    object-position: center 60%;
+  }
+
+  .categoryImage::after {
+    background: linear-gradient(
+      180deg,
+      var(--paper, #F8F2E6) 0%,
+      rgba(248, 242, 230, 0.2) 25%,
+      transparent 55%
+    );
+  }
+
+  .featuredHeader {
+    align-items: flex-start;
+    flex-direction: column;
+
+    gap: 1.25rem;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 600px) {
+  .container {
+    width: calc(100% - 2.5rem);
+  }
+
+  .featuredSection,
+  .bookingSection {
+    padding-block: 3rem;
+  }
+
+  .sectionTitle {
+    font-size: clamp(2.5rem, 9vw, 3.5rem);
+  }
+
+  .sectionDescription {
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .eyebrow {
+    font-size: 0.7rem;
+  }
+
+  /* One service card per row */
+
+  .serviceGrid {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 1.2rem;
+  }
+
+  .serviceImage {
+    aspect-ratio: 16 / 9;
+  }
+
+  .serviceBody {
+    padding: 1rem;
+  }
+
+  .serviceText h3 {
+    font-size: 1.05rem;
+  }
+
+  .serviceText p {
+    font-size: 0.85rem;
+  }
+
+  .viewAllButton {
+    font-size: 0.85rem;
+
+    min-height: 2.9rem;
+  }
+
+  /* Category buttons */
+
+  .categoryGrid {
+    gap: 0.75rem;
+  }
+
+  .categoryButton {
+    min-height: 4rem;
+
+    gap: 0.6rem;
+    padding: 0.85rem;
+  }
+
+  .categoryIcon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .categoryArrow svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* =====================================
+     VERTICAL MOBILE BOOKING TIMELINE
+  ===================================== */
+
+  .bookingSteps {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 1.75rem;
+  }
+
+  .bookingStep {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+
+    align-items: start;
+
+    gap: 1rem;
+
+    text-align: left;
+  }
+
+  .stepIcon {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .stepIcon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .bookingStep:not(:last-child)::after {
+    top: 3.5rem;
+    left: calc(1.75rem - 1px);
+
+    width: 2px;
+    height: calc(100% - 3.5rem + 1.75rem);
+  }
+
+  .stepText {
+    padding-top: 0.25rem;
+  }
+
+  .stepText p {
+    max-width: none;
+    margin-inline: 0;
+
+    font-size: 0.9rem;
+  }
+
+  .bookingCard {
+    min-height: 16.5rem;
+
+    padding: 1.75rem 1.25rem;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 420px) {
+  .container {
+    width: calc(100% - 2rem);
+  }
+
+  .categoryGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .categoryButton {
+    min-height: 3.6rem;
+
+    padding-inline: 1rem;
+  }
+
+  .categoryName {
+    font-size: 0.9rem;
+  }
+
+  .categoryImage {
+    height: 13rem;
+  }
+
+  .serviceIcon {
+    width: 2.65rem;
+    height: 2.65rem;
+  }
+
+  .serviceIcon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .serviceFooter {
+    gap: 0.5rem;
+  }
+
+  .servicePrice {
+    font-size: 1rem;
+  }
+
+  .detailsLink {
+    font-size: 0.8rem;
+  }
+
+  .bookingCard h3 {
+    font-size: 1.05rem;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .featuredSection *,
+  .categorySection *,
+  .bookingSection * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

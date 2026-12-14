@@ -61,7 +61,7 @@ export default async function ServiceDetailsPage({
           </dl>
 
           {user.role === "customer" && (
-            <Link href={path + "/book"} className="button button-primary mt-6">
+            <Link href={path + "/book"} className="button button-booking mt-6">
               Request appointment
             </Link>
           )}

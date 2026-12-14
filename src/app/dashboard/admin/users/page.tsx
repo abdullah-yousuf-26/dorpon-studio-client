@@ -1,9 +1,32 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AdminFeedback, AdminSubmit } from "@/components/admin/feedback";
+
+import {
+  AdminFeedback,
+  AdminSubmit,
+} from "@/components/admin/feedback";
+
 import { AdminPagination } from "@/components/admin/pagination";
-import { adminData, adminId, type AdminCustomer, type AdminList } from "@/lib/admin";
+
+import {
+  adminData,
+  adminId,
+  type AdminCustomer,
+  type AdminList,
+} from "@/lib/admin";
+
 import { changeCustomerAccess } from "./actions";
+
+import {
+  DashboardHeading,
+  DashboardAvatar,
+  DashboardEmpty,
+  StatusBadge,
+  dashboardPanel,
+  primaryAction,
+  secondaryAction,
+  dangerAction,
+} from "@/components/dashboard/dashboard-ui";
 
 const basePath = "/dashboard/admin/users";
 
@@ -17,105 +40,196 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
 export default async function AdminUsersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; result?: string; customer?: string }>;
+  searchParams: Promise<{
+    page?: string;
+    result?: string;
+    customer?: string;
+  }>;
 }) {
   const { page, result, customer } = await searchParams;
+
   const id = adminId(customer);
 
   if (customer && !id) notFound();
 
   const [list, details] = await Promise.all([
-    adminData<AdminList<AdminCustomer>>("/users?page=" + encodeURIComponent(page ?? "1")),
-    id ? adminData<{ user: AdminCustomer }>("/users/" + id) : null,
+    adminData<AdminList<AdminCustomer>>(
+      `/users?page=${encodeURIComponent(page ?? "1")}`
+    ),
+    id
+      ? adminData<{ user: AdminCustomer }>(`/users/${id}`)
+      : null,
   ]);
 
   return (
     <section>
       <AdminFeedback result={result} />
 
-      <header className="page-heading">
-        <h1>Manage users</h1>
-        <p>{list.total} registered customers</p>
-      </header>
+      <DashboardHeading
+        title="Manage users"
+        description={`${list.total} registered customers`}
+      />
+
+      {/* Customer details */}
 
       {details && (
         <section
-          className="mb-5 rounded-2xl border border-[#D9D2C2] bg-[#F8F2E6] p-5"
+          className={`${dashboardPanel} mb-6 border-l-4 border-l-[#005C47]`}
           aria-label="Customer details"
         >
-          <h2 className="break-words text-lg font-semibold">{details.user.name}</h2>
+          <div className="flex items-center gap-4">
+            <DashboardAvatar name={details.user.name} />
 
-          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-            <div>
-              <dt>Email</dt>
-              <dd className="break-all font-medium">{details.user.email}</dd>
+            <div className="min-w-0">
+              <h2 className="wrap-anywhere text-xl font-semibold">
+                {details.user.name}
+              </h2>
+
+              <p className="wrap-anywhere text-sm text-[#4F6055]">
+                {details.user.email}
+              </p>
             </div>
+          </div>
+
+          <dl className="mt-5 grid gap-4 rounded-xl bg-[#F8F2E6] p-4 sm:grid-cols-2">
+
             <div>
-              <dt>Account</dt>
-              <dd className="font-medium">{details.user.isBlocked ? "Blocked" : "Active"}</dd>
-            </div>
-            <div>
-              <dt>Email verification</dt>
-              <dd className="font-medium">
-                {details.user.emailVerified ? "Verified" : "Unverified"}
+              <dt className="mb-2 text-xs text-[#4F6055]">
+                Account status
+              </dt>
+              <dd>
+                <StatusBadge
+                  status={
+                    details.user.isBlocked
+                      ? "Blocked"
+                      : "Active"
+                  }
+                />
               </dd>
             </div>
+
             <div>
-              <dt>Joined</dt>
-              <dd className="font-medium">
+              <dt className="mb-2 text-xs text-[#4F6055]">
+                Email verification
+              </dt>
+              <dd>
+                <StatusBadge
+                  status={
+                    details.user.emailVerified
+                      ? "Verified"
+                      : "Unverified"
+                  }
+                />
+              </dd>
+            </div>
+
+            <div>
+              <dt className="mb-2 text-xs text-[#4F6055]">
+                Joined
+              </dt>
+
+              <dd className="text-sm font-semibold">
                 {details.user.createdAt
-                  ? dateFormatter.format(new Date(details.user.createdAt))
+                  ? dateFormatter.format(
+                      new Date(details.user.createdAt)
+                    )
                   : "Unavailable"}
               </dd>
             </div>
           </dl>
 
-          <Link href={basePath + "?page=" + list.page} className="text-link mt-4">
+          <Link
+            href={`${basePath}?page=${list.page}`}
+            className={`${secondaryAction} mt-4`}
+          >
             Close details
           </Link>
         </section>
       )}
 
-      {list.items.length === 0 && (
-        <p className="empty-state">Customer accounts will appear here.</p>
+      {!list.items.length && (
+        <DashboardEmpty>
+          Customer accounts will appear here.
+        </DashboardEmpty>
       )}
 
-      <ul className="grid gap-3">
+      {/* Customer list */}
+
+      <ul className="grid gap-4">
         {list.items.map((user) => (
-          <li
-            key={user.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D9D2C2] bg-white p-4 sm:p-5"
-          >
-            <div className="min-w-0">
-              <h2 className="break-words text-lg font-semibold">{user.name}</h2>
-              <p className="break-all text-sm text-[#4F6055]">{user.email}</p>
-              <p className="mt-1 text-sm font-medium">{user.isBlocked ? "Blocked" : "Active"}</p>
-            </div>
+          <li key={user.id} className={dashboardPanel}>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href={basePath + "?page=" + list.page + "&customer=" + user.id}
-                className="button button-outline"
-              >
-                View details
-              </Link>
+              <div className="flex min-w-0 items-center gap-4">
+                <DashboardAvatar name={user.name} />
 
-              <form action={changeCustomerAccess}>
-                <input name="id" type="hidden" value={user.id} />
-                <input name="operation" type="hidden" value={user.isBlocked ? "unblock" : "block"} />
+                <div className="min-w-0">
+                  <h2 className="wrap-anywhere text-lg font-semibold">
+                    {user.name}
+                  </h2>
 
-                <AdminSubmit
-                  className={user.isBlocked ? "button button-primary" : "button border-red-200 text-red-800"}
+                  <p className="mt-1 wrap-anywhere text-sm text-[#4F6055]">
+                    {user.email}
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <StatusBadge
+                      status={user.isBlocked ? "Blocked" : "Active"}
+                    />
+
+                    {user.emailVerified && (
+                      <StatusBadge status="Verified" />
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Customer actions */}
+
+              <div className="flex shrink-0 flex-wrap gap-2">
+
+                <Link
+                  href={`${basePath}?page=${list.page}&customer=${user.id}`}
+                  className={secondaryAction}
                 >
-                  {user.isBlocked ? "Unblock" : "Block"}
-                </AdminSubmit>
-              </form>
+                  View details
+                </Link>
+
+                <form action={changeCustomerAccess}>
+                  <input
+                    type="hidden"
+                    name="id"
+                    value={user.id}
+                  />
+
+                  <input
+                    type="hidden"
+                    name="operation"
+                    value={user.isBlocked ? "unblock" : "block"}
+                  />
+
+                  <AdminSubmit
+                    className={
+                      user.isBlocked
+                        ? primaryAction
+                        : dangerAction
+                    }
+                  >
+                    {user.isBlocked ? "Unblock" : "Block"}
+                  </AdminSubmit>
+                </form>
+
+              </div>
             </div>
           </li>
         ))}
       </ul>
 
-      <AdminPagination href={basePath} page={list.page} totalPages={list.totalPages} />
+      <AdminPagination
+        href={basePath}
+        page={list.page}
+        totalPages={list.totalPages}
+      />
     </section>
   );
 }

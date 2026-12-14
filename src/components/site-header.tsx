@@ -2,77 +2,291 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { SignOutButton } from "./session-actions";
 
 export function SiteHeader() {
   const pathname = usePathname();
+
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  const headerRef = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const accountMenu = useRef<HTMLDetailsElement>(null);
+
   const { data, isPending } = authClient.useSession();
   const user = data?.user;
-  const onServices = pathname === "/services" || pathname.startsWith("/services/");
 
-  function closeMenu() {
+  const isHome = pathname === "/";
+
+  const isServices =
+    pathname === "/services" ||
+    pathname.startsWith("/services/");
+
+  // Update navbar background when scrolling
+  useEffect(() => {
+    function handleScroll() {
+      setScrolled(window.scrollY > 30);
+    }
+
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener(
+        "scroll",
+        handleScroll
+      );
+    };
+  }, []);
+
+  // Close menus when clicking outside
+  useEffect(() => {
+    function handleOutsideClick(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        headerRef.current &&
+        !headerRef.current.contains(event.target)
+      ) {
+        setMenuOpen(false);
+
+        if (accountMenu.current) {
+          accountMenu.current.open = false;
+        }
+      }
+    }
+
+    document.addEventListener(
+      "pointerdown",
+      handleOutsideClick
+    );
+
+    return () => {
+      document.removeEventListener(
+        "pointerdown",
+        handleOutsideClick
+      );
+    };
+  }, []);
+
+  function closeMenus() {
     setMenuOpen(false);
-    if (accountMenu.current) accountMenu.current.open = false;
+
+    if (accountMenu.current) {
+      accountMenu.current.open = false;
+    }
+  }
+
+  function toggleMobileMenu() {
+    if (menuOpen && accountMenu.current) {
+      accountMenu.current.open = false;
+    }
+
+    setMenuOpen((previous) => !previous);
   }
 
   return (
-    <header className="site-header">
-      <div className="site-container header-inner">
-        <Link href="/" className="wordmark" aria-label="Dorpon Studio home" onClick={closeMenu}>
+    <header
+      className={[
+        "dorpon-header",
+        isHome ? "dorpon-header-home" : "",
+        scrolled ? "dorpon-header-scrolled" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          if (accountMenu.current?.open) {
+            accountMenu.current.open = false;
+
+            accountMenu.current
+              .querySelector("summary")
+              ?.focus();
+          } else if (menuOpen) {
+            closeMenus();
+            menuButton.current?.focus();
+          }
+        }
+      }}
+    >
+      <div
+        className="dorpon-header-inner"
+        ref={headerRef}
+      >
+        {/* =========================
+            BRAND LOGO
+        ========================= */}
+
+        <Link
+          href="/"
+          className="dorpon-brand"
+          aria-label="Dorpon Studio home"
+          onClick={closeMenus}
+        >
           <span>Dorpon</span>
           <small>Studio</small>
         </Link>
 
+        {/* =========================
+            MOBILE HAMBURGER BUTTON
+        ========================= */}
+
         <button
           type="button"
-          className="menu-toggle"
+          ref={menuButton}
+          className="dorpon-mobile-toggle"
+          onClick={toggleMobileMenu}
+          aria-label={
+            menuOpen
+              ? "Close navigation menu"
+              : "Open navigation menu"
+          }
           aria-expanded={menuOpen}
-          aria-controls="site-navigation"
-          onClick={() => menuOpen ? closeMenu() : setMenuOpen(true)}
+          aria-controls="dorpon-header-menu"
         >
-          {menuOpen ? "Close" : "Menu"}
+          <svg
+            width="25"
+            height="25"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            {menuOpen ? (
+              <>
+                <path d="M6 6l12 12" />
+                <path d="M18 6 6 18" />
+              </>
+            ) : (
+              <>
+                <path d="M4 6h16" />
+                <path d="M4 12h16" />
+                <path d="M4 18h16" />
+              </>
+            )}
+          </svg>
         </button>
 
-        <nav
-          id="site-navigation"
-          className="site-navigation"
+        {/* =========================
+            NAVIGATION MENU
+        ========================= */}
+
+        <div
+          id="dorpon-header-menu"
+          className="dorpon-header-menu"
           data-open={menuOpen}
-          aria-label="Main navigation"
-          onKeyDown={(event) => {
-            if (event.key === "Escape") closeMenu();
-          }}
         >
-          <Link href="/" aria-current={pathname === "/" ? "page" : undefined} onClick={closeMenu}>
-            Home
-          </Link>
+          <nav
+            className="dorpon-navigation"
+            aria-label="Main navigation"
+          >
+            <Link
+              href="/"
+              className="dorpon-nav-link"
+              aria-current={
+                isHome ? "page" : undefined
+              }
+              onClick={closeMenus}
+            >
+              Home
+            </Link>
 
-          <Link href="/services" aria-current={onServices ? "page" : undefined} onClick={closeMenu}>
-            Browse services
-          </Link>
+            <Link
+              href="/services"
+              className="dorpon-nav-link"
+              aria-current={
+                isServices ? "page" : undefined
+              }
+              onClick={closeMenus}
+            >
+              Browse services
+            </Link>
+          </nav>
 
-          {user && (
-            <details className="account-menu" ref={accountMenu}>
-              <summary>{user.name}</summary>
-              <div className="account-panel">
-                <Link href="/dashboard" onClick={closeMenu}>Dashboard</Link>
-                <SignOutButton />
-              </div>
-            </details>
-          )}
+          {/* =========================
+              AUTHENTICATION
+          ========================= */}
 
-          {!user && !isPending && (
-            <div className="account-links">
-              <Link href="/sign-in" onClick={closeMenu}>Sign in</Link>
-              <Link href="/sign-up" className="button button-primary" onClick={closeMenu}>
-                Create account
-              </Link>
-            </div>
-          )}
-        </nav>
+          <div className="dorpon-header-actions">
+            {isPending ? (
+              <span
+                className="dorpon-session-loading"
+                role="status"
+              >
+                Loading...
+              </span>
+            ) : user ? (
+              <details
+                className="dorpon-account-menu"
+                ref={accountMenu}
+              >
+                <summary>
+                  <span className="dorpon-avatar">
+                    {user.name
+                      ?.charAt(0)
+                      .toUpperCase() || "U"}
+                  </span>
+
+                  <span className="dorpon-user-name">
+                    {user.name}
+                  </span>
+
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </summary>
+
+                <div className="dorpon-account-panel">
+                  <Link
+                    href="/dashboard"
+                    onClick={closeMenus}
+                  >
+                    Dashboard
+                  </Link>
+
+                  <SignOutButton />
+                </div>
+              </details>
+            ) : (
+              <>
+                <Link
+                  href="/sign-in"
+                  className="dorpon-login-link"
+                  onClick={closeMenus}
+                >
+                  Log in
+                </Link>
+
+                <Link
+                  href="/sign-up"
+                  className="dorpon-create-account"
+                  onClick={closeMenus}
+                >
+                  Create account
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
       </div>
     </header>
   );
