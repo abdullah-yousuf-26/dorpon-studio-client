@@ -168,11 +168,25 @@ export function DashboardSidebar({
           })}
         </nav>
 
-        {/* Sign out */}
+      {/* Sign out */}
 
-        <div className="mt-6 border-t border-white/15 pt-5 [&_button]:w-full [&_button]:border [&_button]:border-white/20">
-          <SignOutButton />
-        </div>
+      <div
+        className="
+          mt-6 border-t border-white/15 pt-5
+          [&_button]:w-full
+          [&_button]:rounded-xl
+          [&_button]:border-transparent!
+          [&_button]:bg-[#FD550A]!
+          [&_button]:text-[#092C21]!
+          [&_button]:font-semibold
+          [&_button]:transition-colors
+          [&_button]:duration-300
+          [&_button:hover]:bg-[#E0F354]!
+          [&_button:hover]:text-[#092C21]!
+        "
+      >
+        <SignOutButton />
+      </div>
       </div>
     </aside>
   );

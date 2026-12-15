@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+
 import { authClient } from "@/lib/auth-client";
 import { SignOutButton } from "./session-actions";
 
@@ -12,11 +14,15 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
+  const [failedImage, setFailedImage] =
+    useState<string | null>(null);
+
   const headerRef = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const accountMenu = useRef<HTMLDetailsElement>(null);
 
   const { data, isPending } = authClient.useSession();
+
   const user = data?.user;
 
   const isHome = pathname === "/";
@@ -25,7 +31,39 @@ export function SiteHeader() {
     pathname === "/services" ||
     pathname.startsWith("/services/");
 
-  // Update navbar background when scrolling
+  /* =========================================
+     USER NAME AND PROFILE PHOTO
+  ========================================= */
+
+  const firstName =
+    user?.name?.trim().split(/\s+/)[0] || "User";
+
+  const displayName =
+    firstName.charAt(0).toUpperCase() +
+    firstName.slice(1);
+
+  const initial = displayName.charAt(0).toUpperCase();
+
+  const profileImage = user?.image?.trim() || "";
+
+  let validProfileImage = false;
+
+  try {
+    const url = new URL(profileImage);
+
+    validProfileImage = url.protocol === "https:";
+  } catch {
+    validProfileImage = false;
+  }
+
+  const showProfileImage =
+    validProfileImage &&
+    failedImage !== profileImage;
+
+  /* =========================================
+     SCROLL EFFECT
+  ========================================= */
+
   useEffect(() => {
     function handleScroll() {
       setScrolled(window.scrollY > 30);
@@ -45,7 +83,10 @@ export function SiteHeader() {
     };
   }, []);
 
-  // Close menus when clicking outside
+  /* =========================================
+     CLOSE MENU ON OUTSIDE CLICK
+  ========================================= */
+
   useEffect(() => {
     function handleOutsideClick(event: PointerEvent) {
       if (
@@ -118,9 +159,7 @@ export function SiteHeader() {
         className="dorpon-header-inner"
         ref={headerRef}
       >
-        {/* =========================
-            BRAND LOGO
-        ========================= */}
+        {/* Brand */}
 
         <Link
           href="/"
@@ -132,9 +171,7 @@ export function SiteHeader() {
           <small>Studio</small>
         </Link>
 
-        {/* =========================
-            MOBILE HAMBURGER BUTTON
-        ========================= */}
+        {/* Mobile menu toggle */}
 
         <button
           type="button"
@@ -175,15 +212,13 @@ export function SiteHeader() {
           </svg>
         </button>
 
-        {/* =========================
-            NAVIGATION MENU
-        ========================= */}
-
         <div
           id="dorpon-header-menu"
           className="dorpon-header-menu"
           data-open={menuOpen}
         >
+          {/* Navigation links */}
+
           <nav
             className="dorpon-navigation"
             aria-label="Main navigation"
@@ -191,9 +226,7 @@ export function SiteHeader() {
             <Link
               href="/"
               className="dorpon-nav-link"
-              aria-current={
-                isHome ? "page" : undefined
-              }
+              aria-current={isHome ? "page" : undefined}
               onClick={closeMenus}
             >
               Home
@@ -211,9 +244,7 @@ export function SiteHeader() {
             </Link>
           </nav>
 
-          {/* =========================
-              AUTHENTICATION
-          ========================= */}
+          {/* Authentication actions */}
 
           <div className="dorpon-header-actions">
             {isPending ? (
@@ -229,15 +260,47 @@ export function SiteHeader() {
                 ref={accountMenu}
               >
                 <summary>
-                  <span className="dorpon-avatar">
-                    {user.name
-                      ?.charAt(0)
-                      .toUpperCase() || "U"}
+                  {/* Profile photo or fallback initial */}
+
+                  <span
+                    className="dorpon-avatar"
+                    style={{
+                      overflow: "hidden",
+                      flexShrink: 0,
+                    }}
+                    aria-hidden="true"
+                  >
+                    {showProfileImage ? (
+                      <Image
+                        key={profileImage}
+                        src={profileImage}
+                        alt=""
+                        width={40}
+                        height={40}
+                        unoptimized
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setFailedImage(profileImage)
+                        }
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                          borderRadius: "50%",
+                        }}
+                      />
+                    ) : (
+                      initial
+                    )}
                   </span>
 
+                  {/* First name only */}
+
                   <span className="dorpon-user-name">
-                    {user.name}
+                    {displayName}
                   </span>
+
+                  {/* Dropdown arrow */}
 
                   <svg
                     width="14"
@@ -253,6 +316,8 @@ export function SiteHeader() {
                     <path d="m6 9 6 6 6-6" />
                   </svg>
                 </summary>
+
+                {/* Account dropdown */}
 
                 <div className="dorpon-account-panel">
                   <Link

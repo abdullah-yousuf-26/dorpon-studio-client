@@ -510,10 +510,6 @@ export function SiteFooter() {
             >
               Dorpon Studio
             </Link>
-
-            <span className="text-[var(--crest-yellow)]">
-              <Icon name="heart" size={19} />
-            </span>
           </div>
         </div>
       </div>

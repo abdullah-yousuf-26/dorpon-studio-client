@@ -18,9 +18,11 @@ export const metadata = {
   title: "Browse services",
 };
 
-/* =========================================
-   ICONS
-========================================= */
+/* Services Hero Image */
+
+const SERVICES_HERO_IMAGE = "/catalog/services-hero.webp";
+
+/* Icons */
 
 type IconName =
   | "search"
@@ -134,17 +136,12 @@ function Icon({
   );
 }
 
-/* =========================================
-   CATEGORY ICONS
-========================================= */
+/* Category Icons */
 
 function getCategoryIcon(category: string): IconName {
   const name = category.toLowerCase();
 
-  if (
-    name.includes("color") ||
-    name.includes("colour")
-  ) {
+  if (name.includes("color") || name.includes("colour")) {
     return "droplet";
   }
 
@@ -156,31 +153,19 @@ function getCategoryIcon(category: string): IconName {
     return "nails";
   }
 
-  if (
-    name.includes("spa") ||
-    name.includes("massage")
-  ) {
+  if (name.includes("spa") || name.includes("massage")) {
     return "massage";
   }
 
-  if (
-    name.includes("facial") ||
-    name.includes("skin")
-  ) {
+  if (name.includes("facial") || name.includes("skin")) {
     return "face";
   }
 
-  if (
-    name.includes("makeup") ||
-    name.includes("make-up")
-  ) {
+  if (name.includes("makeup") || name.includes("make-up")) {
     return "brush";
   }
 
-  if (
-    name.includes("treatment") ||
-    name.includes("beauty")
-  ) {
+  if (name.includes("treatment") || name.includes("beauty")) {
     return "flower";
   }
 
@@ -195,9 +180,7 @@ function getCategoryIcon(category: string): IconName {
   return "flower";
 }
 
-/* =========================================
-   SERVICE CARD
-========================================= */
+/* Service Card */
 
 function CatalogServiceCard({
   service,
@@ -206,23 +189,15 @@ function CatalogServiceCard({
 }) {
   return (
     <article className={styles.serviceCard}>
-      {/* Service photograph */}
-
       <div className={styles.imageContainer}>
         <div className={styles.serviceImage}>
           <Image
             src={serviceImage(service.image)}
             alt={service.serviceName}
             fill
-            sizes="
-              (max-width: 600px) 94vw,
-              (max-width: 960px) 46vw,
-              410px
-            "
+            sizes="(max-width: 600px) 94vw, (max-width: 960px) 46vw, 410px"
           />
         </div>
-
-        {/* Overlapping category badge */}
 
         <div className={styles.categoryBadge}>
           <Icon
@@ -234,8 +209,6 @@ function CatalogServiceCard({
         </div>
       </div>
 
-      {/* Card content */}
-
       <div className={styles.serviceBody}>
         <h3 className={styles.serviceTitle}>
           {service.serviceName}
@@ -244,8 +217,6 @@ function CatalogServiceCard({
         <p className={styles.serviceDescription}>
           {service.description}
         </p>
-
-        {/* Price, duration and details */}
 
         <div className={styles.serviceFooter}>
           <div className={styles.serviceMeta}>
@@ -260,7 +231,6 @@ function CatalogServiceCard({
 
             <span className={styles.serviceDuration}>
               <Icon name="clock" size={18} />
-
               {service.duration} min
             </span>
           </div>
@@ -272,7 +242,6 @@ function CatalogServiceCard({
             prefetch={false}
           >
             View details
-
             <Icon name="arrow" size={17} />
           </Link>
         </div>
@@ -281,9 +250,7 @@ function CatalogServiceCard({
   );
 }
 
-/* =========================================
-   EXISTING FILTER LOGIC
-========================================= */
+/* Filter Configuration */
 
 const sortOptions = [
   "newest",
@@ -291,17 +258,13 @@ const sortOptions = [
   "price-desc",
 ];
 
-function text(
-  value: string | string[] | undefined
-) {
+function text(value: string | string[] | undefined) {
   return typeof value === "string"
     ? value.trim().slice(0, 80)
     : "";
 }
 
-/* =========================================
-   SERVICES PAGE
-========================================= */
+/* Browse Services Page */
 
 export default async function BrowseServicesPage({
   searchParams,
@@ -316,9 +279,7 @@ export default async function BrowseServicesPage({
 
   const filters = {
     q: text(params.q),
-
     category: text(params.category),
-
     sort: sortOptions.includes(requestedSort)
       ? requestedSort
       : "newest",
@@ -337,36 +298,30 @@ export default async function BrowseServicesPage({
 
   const isFiltered = Boolean(
     filters.q ||
-    filters.category ||
-    filters.sort !== "newest"
+      filters.category ||
+      filters.sort !== "newest"
   );
 
   return (
     <main className={styles.servicesPage}>
-      {/* ==================================
-          SERVICES HERO
-      ================================== */}
+      {/* Hero Section */}
 
       <section
         className={styles.hero}
         aria-labelledby="services-heading"
       >
-        {/* Hero background photograph */}
-
         <div
           className={styles.heroImage}
           aria-hidden="true"
         >
           <Image
-            src="/catalog/studio.jpg"
+            src={SERVICES_HERO_IMAGE}
             alt=""
             fill
             sizes="(max-width: 720px) 100vw, 60vw"
             preload
           />
         </div>
-
-        {/* Hero content */}
 
         <div className={styles.container}>
           <div className={styles.heroContent}>
@@ -389,9 +344,7 @@ export default async function BrowseServicesPage({
         </div>
       </section>
 
-      {/* ==================================
-          FLOATING FILTER BAR
-      ================================== */}
+      {/* Floating Filter Bar */}
 
       <div
         className={`${styles.container} ${styles.filterContainer}`}
@@ -401,7 +354,7 @@ export default async function BrowseServicesPage({
           className={styles.filterForm}
           key={JSON.stringify(filters)}
         >
-          {/* Search services */}
+          {/* Search */}
 
           <label className={styles.filterField}>
             <span className={styles.filterLabel}>
@@ -450,16 +403,14 @@ export default async function BrowseServicesPage({
                     </option>
                   )}
 
-                {catalog?.categories.map(
-                  (category) => (
-                    <option
-                      key={category}
-                      value={category}
-                    >
-                      {category}
-                    </option>
-                  )
-                )}
+                {catalog?.categories.map((category) => (
+                  <option
+                    key={category}
+                    value={category}
+                  >
+                    {category}
+                  </option>
+                ))}
               </select>
 
               <span className={styles.selectIcon}>
@@ -468,7 +419,7 @@ export default async function BrowseServicesPage({
             </div>
           </label>
 
-          {/* Sort by */}
+          {/* Sorting */}
 
           <label className={styles.filterField}>
             <span className={styles.filterLabel}>
@@ -500,22 +451,17 @@ export default async function BrowseServicesPage({
             </div>
           </label>
 
-          {/* Apply filters */}
-
           <button
             type="submit"
             className={styles.applyButton}
           >
             Apply filters
-
             <Icon name="arrow" size={19} />
           </button>
         </Form>
       </div>
 
-      {/* ==================================
-          SERVICE RESULTS
-      ================================== */}
+      {/* Service Results */}
 
       <section
         className={`${styles.container} ${styles.resultsSection}`}
@@ -528,8 +474,6 @@ export default async function BrowseServicesPage({
           Service results
         </h2>
 
-        {/* Catalog unavailable */}
-
         {!catalog && (
           <div
             className={styles.emptyState}
@@ -540,8 +484,8 @@ export default async function BrowseServicesPage({
             <h3>Services temporarily unavailable</h3>
 
             <p>
-              We couldn&apos;t load the service
-              catalog. Please try again.
+              We couldn&apos;t load the service catalog.
+              Please try again.
             </p>
 
             <Link
@@ -549,7 +493,6 @@ export default async function BrowseServicesPage({
               className={styles.resetButton}
             >
               Try again
-
               <Icon name="arrow" size={18} />
             </Link>
           </div>
@@ -557,8 +500,6 @@ export default async function BrowseServicesPage({
 
         {catalog && (
           <>
-            {/* Results count and clear filters */}
-
             <div className={styles.resultsSummary}>
               <p>
                 Showing{" "}
@@ -578,7 +519,7 @@ export default async function BrowseServicesPage({
               )}
             </div>
 
-            {/* Dynamic service cards */}
+            {/* Service Cards */}
 
             {catalog.services.length ? (
               <div className={styles.servicesGrid}>
@@ -608,7 +549,6 @@ export default async function BrowseServicesPage({
                   className={styles.resetButton}
                 >
                   View all services
-
                   <Icon name="arrow" size={18} />
                 </Link>
               </div>
@@ -645,7 +585,6 @@ export default async function BrowseServicesPage({
                     className={styles.paginationButton}
                   >
                     Next
-
                     <Icon name="arrow" size={18} />
                   </Link>
                 )}

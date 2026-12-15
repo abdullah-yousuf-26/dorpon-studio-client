@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+
 import {
   useState,
   type FormEvent,
@@ -11,59 +12,48 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { authPath } from "@/lib/service-navigation";
 
-/* =========================================
-   IMAGE PLACEHOLDERS
+import {
+  ImageUpload,
+  fileToDataUrl,
+  type ImageSelection,
+} from "@/components/image-upload";
 
-   Add your image paths here later.
-========================================= */
+/* Authentication Artwork */
 
 const AUTH_IMAGES = {
-  "sign-in": "",
-  "sign-up": "",
+  "sign-in": "/auth/login.webp",
+  "sign-up": "/auth/signup.webp",
 };
 
-/* =========================================
-   SHARED STYLES
-========================================= */
+/* Shared Tailwind Styles */
 
 const fieldClass = `
-  block w-full min-h-12 rounded-xl
-  border border-[var(--ink)]/20
-  bg-[var(--cream)]
-  px-4 py-3 text-base
-  text-[var(--ink)]
-  placeholder:text-gray-500
-  outline-none
-  transition duration-300
-  focus:border-[var(--forest-green)]
-  focus:ring-2 focus:ring-[var(--forest-green)]/15
+  block min-h-12 w-full rounded-xl
+  border border-[#092C21]/20
+  bg-[#FCF9F2] px-4 py-3
+  text-base text-[#092C21]
+  outline-none transition duration-300
+  focus:border-[#005C47]
+  focus:ring-2 focus:ring-[#005C47]/15
 `;
 
 const primaryButtonClass = `
-  flex w-full min-h-12
+  flex min-h-12 w-full cursor-pointer
   items-center justify-center gap-3
-  rounded-xl
-  bg-[var(--forest-green)]
-  px-5 py-3
-  font-semibold text-white
-  shadow-sm
+  rounded-xl bg-[#005C47]
+  px-5 py-3 font-semibold text-white
   transition duration-300
-  hover:bg-[var(--crest-yellow)]
-  hover:text-[var(--ink)]
-  hover:shadow-md
+  hover:bg-[#E0F354] hover:text-[#092C21]
   disabled:cursor-not-allowed
   disabled:opacity-60
 `;
 
-/* =========================================
-   ICONS
-========================================= */
+/* Icons */
 
 type IconName =
   | "user"
   | "mail"
   | "lock"
-  | "link"
   | "eye"
   | "eye-off"
   | "arrow"
@@ -88,15 +78,7 @@ const icons: Record<IconName, ReactNode> = {
   lock: (
     <>
       <rect x="5" y="10" width="14" height="12" rx="2" />
-      <path d="M8 10V6a4 4 0 0 1 8 0v4" />
-      <path d="M12 15v3" />
-    </>
-  ),
-
-  link: (
-    <>
-      <path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2" />
-      <path d="M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2" />
+      <path d="M8 10V6a4 4 0 0 1 8 0v4M12 15v3" />
     </>
   ),
 
@@ -110,17 +92,13 @@ const icons: Record<IconName, ReactNode> = {
   "eye-off": (
     <>
       <path d="M3 3 21 21" />
-      <path d="M10.6 5.1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3 4" />
       <path d="M6 6C3.5 8.3 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5-1.5" />
-      <path d="M10 10a3 3 0 0 0 4 4" />
+      <path d="M10 5.1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3 4" />
     </>
   ),
 
   arrow: (
-    <>
-      <path d="M4 12h15" />
-      <path d="m14 7 5 5-5 5" />
-    </>
+    <path d="M4 12h15m-5-5 5 5-5 5" />
   ),
 
   image: (
@@ -164,9 +142,7 @@ function Icon({
   );
 }
 
-/* =========================================
-   GOOGLE ICON
-========================================= */
+/* Google Icon */
 
 function GoogleIcon() {
   return (
@@ -200,9 +176,7 @@ function GoogleIcon() {
   );
 }
 
-/* =========================================
-   REUSABLE FIELD LABEL
-========================================= */
+/* Reusable Field Label */
 
 function FieldLabel({
   icon,
@@ -218,11 +192,10 @@ function FieldLabel({
       htmlFor={htmlFor}
       className="
         mb-2 flex items-center gap-2.5
-        text-sm font-semibold
-        text-[var(--ink)]
+        text-sm font-semibold text-[#092C21]
       "
     >
-      <span className="text-[var(--forest-green)]">
+      <span className="text-[#005C47]">
         <Icon name={icon} size={19} />
       </span>
 
@@ -231,9 +204,7 @@ function FieldLabel({
   );
 }
 
-/* =========================================
-   IMAGE PANEL
-========================================= */
+/* Authentication Image Panel */
 
 function AuthArtwork({
   imageSrc,
@@ -242,49 +213,47 @@ function AuthArtwork({
   imageSrc: string;
   isSignUp: boolean;
 }) {
+  const [failedImage, setFailedImage] =
+    useState<string | null>(null);
+
+  const showImage =
+    Boolean(imageSrc) && failedImage !== imageSrc;
+
   return (
     <div
       className={`
-        relative order-2
-        flex min-h-52
+        relative order-2 flex min-h-52
         items-center justify-center
-        overflow-hidden
-        bg-[var(--ink)]
+        overflow-hidden bg-[#092C21]
         p-8 text-white
-
         md:min-h-full md:p-10
-
         ${isSignUp ? "md:order-1" : "md:order-2"}
       `}
     >
-      {imageSrc ? (
+      {showImage ? (
         <Image
           src={imageSrc}
-          alt="Dorpon Studio brand artwork"
+          alt="Dorpon Studio artwork"
           fill
           sizes="(max-width: 767px) 100vw, 500px"
           className="object-cover object-center"
+          preload
+          onError={() => setFailedImage(imageSrc)}
         />
       ) : (
-        /* Placeholder until your image is added */
-
         <div
           className="
-            flex w-full max-w-sm
-            flex-col items-center
-            rounded-2xl
+            flex w-full max-w-sm flex-col
+            items-center rounded-2xl
             border border-dashed border-white/25
-            px-5 py-10 text-center
-            md:py-20
+            px-5 py-10 text-center md:py-20
           "
         >
           <Icon name="image" size={32} />
 
           <span
             className="mt-6 text-6xl leading-none"
-            style={{
-              fontFamily: "var(--display)",
-            }}
+            style={{ fontFamily: "var(--display)" }}
           >
             Dorpon
           </span>
@@ -292,38 +261,22 @@ function AuthArtwork({
           <span
             className="
               mt-3 text-sm font-semibold
-              tracking-[0.5em]
-              text-[var(--crest-yellow)]
+              tracking-[0.5em] text-[#E0F354]
             "
           >
             STUDIO
           </span>
 
           <p
-            className="
-              mt-7 text-2xl italic
-              text-[var(--crest-yellow)]
-            "
-            style={{
-              fontFamily: "var(--display)",
-            }}
+            className="mt-7 text-2xl italic text-[#E0F354]"
+            style={{ fontFamily: "var(--display)" }}
           >
             Look good. Feel great.
           </p>
 
-          <div
-            className="
-              mt-5 h-px w-16
-              bg-[var(--crest-yellow)]
-            "
-          />
+          <div className="mt-5 h-px w-16 bg-[#E0F354]" />
 
-          <p
-            className="
-              mt-6 text-xs
-              tracking-wide text-white/60
-            "
-          >
+          <p className="mt-6 text-xs text-white/60">
             Image placeholder
           </p>
         </div>
@@ -332,9 +285,7 @@ function AuthArtwork({
   );
 }
 
-/* =========================================
-   AUTH FORM PROPS
-========================================= */
+/* Authentication Form Props */
 
 type AuthFormProps = {
   mode: "sign-in" | "sign-up";
@@ -342,9 +293,7 @@ type AuthFormProps = {
   returnTo?: string;
 };
 
-/* =========================================
-   MAIN AUTH COMPONENT
-========================================= */
+/* Authentication Form */
 
 export function AuthForm({
   mode,
@@ -364,41 +313,64 @@ export function AuthForm({
   const [showPassword, setShowPassword] =
     useState(false);
 
-  /* =======================================
-     EMAIL AUTHENTICATION
-  ======================================= */
+  const [photo, setPhoto] =
+    useState<ImageSelection>({
+      file: null,
+      remove: false,
+    });
+
+  /* Email Authentication */
 
   async function submitEmail(
     event: FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
 
+    if (pending) return;
+
     const fields = new FormData(event.currentTarget);
 
     const email = String(
       fields.get("email") ?? ""
-    );
+    ).trim();
 
     const password = String(
       fields.get("password") ?? ""
     );
 
+    const name = String(
+      fields.get("name") ?? ""
+    ).trim();
+
     setError("");
+
+    if (isSignUp) {
+      if (
+        password.length < 6 ||
+        !/[A-Z]/.test(password) ||
+        !/[a-z]/.test(password)
+      ) {
+        setError(
+          "Use at least 6 characters with an uppercase and a lowercase letter."
+        );
+        return;
+      }
+
+      if (!photo.file) {
+        setError("Please select your profile photo.");
+        return;
+      }
+    }
+
     setPending("email");
 
     try {
       const result = isSignUp
         ? await authClient.signUp.email({
-            name: String(
-              fields.get("name") ?? ""
-            ).trim(),
-
-            image: String(
-              fields.get("image") ?? ""
-            ).trim(),
-
+            name,
             email,
             password,
+            image: await fileToDataUrl(photo.file!),
           })
         : await authClient.signIn.email({
             email,
@@ -410,25 +382,24 @@ export function AuthForm({
           result.error.message ??
             "Please check your details and try again."
         );
-
         return;
       }
 
       window.location.replace(destination);
     } catch {
       setError(
-        "Could not reach the server. Please try again."
+        "Could not complete authentication. Please try again."
       );
     } finally {
       setPending(null);
     }
   }
 
-  /* =======================================
-     GOOGLE AUTHENTICATION
-  ======================================= */
+  /* Google Authentication */
 
   async function signInWithGoogle() {
+    if (pending) return;
+
     setError("");
     setPending("google");
 
@@ -464,23 +435,19 @@ export function AuthForm({
   return (
     <main
       className="
-        grid min-h-[75vh]
-        place-items-center
-        bg-[var(--paper)]
-        px-4 py-8
-        text-[var(--ink)]
-        sm:px-6 sm:py-12
-        lg:py-16
+        grid min-h-[75vh] place-items-center
+        bg-[#F8F2E6] px-4 py-8
+        text-[#092C21]
+        sm:px-6 sm:py-12 lg:py-16
       "
     >
       <div
         className={`
           grid w-full max-w-5xl
           overflow-hidden rounded-3xl
-          border border-[var(--ink)]/10
-          bg-[var(--cream)]
+          border border-[#092C21]/10
+          bg-[#FCF9F2]
           shadow-[0_15px_50px_rgba(9,44,33,0.1)]
-
           ${
             isSignUp
               ? "md:grid-cols-[1fr_1.15fr]"
@@ -488,83 +455,53 @@ export function AuthForm({
           }
         `}
       >
-        {/* ==================================
-            IMAGE PANEL
-        ================================== */}
+        {/* Image Panel */}
 
         <AuthArtwork
           imageSrc={AUTH_IMAGES[mode]}
           isSignUp={isSignUp}
         />
 
-        {/* ==================================
-            FORM PANEL
-        ================================== */}
+        {/* Form Panel */}
 
         <section
+          aria-labelledby="auth-heading"
           className={`
-            order-1 flex min-w-0
-            flex-col justify-center
-
-            px-5 py-8
+            order-1 flex min-w-0 flex-col
+            justify-center px-5 py-8
             sm:px-10 sm:py-10
             lg:px-12 lg:py-12
-
             ${isSignUp ? "md:order-2" : "md:order-1"}
           `}
-          aria-labelledby="auth-heading"
         >
-          {/* Brand heading */}
+          {/* Form Heading */}
 
           <div className="mb-8 text-center">
-            <div
-              className="
-                flex items-center
-                justify-center gap-3
-              "
-            >
-              <span
-                className="
-                  h-px flex-1
-                  bg-[var(--forest-green)]/40
-                "
-              />
+            <div className="flex items-center justify-center gap-3">
+              <span className="h-px flex-1 bg-[#005C47]/40" />
 
               <Link
                 href="/"
                 className="
-                  whitespace-nowrap
-                  text-xs font-bold uppercase
-                  tracking-widest
-                  text-[var(--forest-green)]
-                  transition-colors
-                  hover:text-[var(--ink)]
-                  sm:text-sm
+                  whitespace-nowrap text-xs
+                  font-bold uppercase tracking-widest
+                  text-[#005C47] sm:text-sm
                 "
               >
                 Dorpon Studio
               </Link>
 
-              <span
-                className="
-                  h-px flex-1
-                  bg-[var(--forest-green)]/40
-                "
-              />
+              <span className="h-px flex-1 bg-[#005C47]/40" />
             </div>
 
             <h1
               id="auth-heading"
               className="
-                mt-4 text-4xl
-                font-normal leading-none
-                tracking-tight
-                text-[var(--ink)]
+                mt-4 text-4xl font-normal
+                leading-none tracking-tight
                 sm:text-5xl
               "
-              style={{
-                fontFamily: "var(--display)",
-              }}
+              style={{ fontFamily: "var(--display)" }}
             >
               {isSignUp
                 ? "Create your account"
@@ -572,16 +509,14 @@ export function AuthForm({
             </h1>
           </div>
 
-          {/* ==================================
-              EMAIL FORM
-          ================================== */}
+          {/* Email and Password Form */}
 
           <form
             onSubmit={submitEmail}
             className="space-y-5"
             aria-busy={pending === "email"}
           >
-            {/* Full name — sign up only */}
+            {/* Full Name */}
 
             {isSignUp && (
               <div>
@@ -654,46 +589,39 @@ export function AuthForm({
                       ? "Create a password"
                       : "Enter your password"
                   }
-                  required
                   autoComplete={
                     isSignUp
                       ? "new-password"
                       : "current-password"
                   }
-                  minLength={
-                    isSignUp ? 6 : undefined
-                  }
+                  required
+                  minLength={isSignUp ? 6 : undefined}
                   maxLength={128}
+                  className={`${fieldClass} pr-14`}
                   aria-describedby={
                     isSignUp
                       ? "password-requirements"
                       : undefined
                   }
-                  className={`${fieldClass} pr-14`}
                 />
-
-                {/* Show / hide password */}
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowPassword(
-                      (previous) => !previous
-                    )
-                  }
                   aria-label={
                     showPassword
                       ? "Hide password"
                       : "Show password"
                   }
+                  onClick={() =>
+                    setShowPassword((value) => !value)
+                  }
                   className="
                     absolute inset-y-0 right-2
                     flex w-10 cursor-pointer
                     items-center justify-center
-                    rounded-lg
-                    text-[var(--forest-green)]
+                    text-[#005C47]
                     transition-colors
-                    hover:text-[var(--mandarin-orange)]
+                    hover:text-[#FD550A]
                   "
                 >
                   <Icon
@@ -707,70 +635,52 @@ export function AuthForm({
                 </button>
               </div>
 
-              {/* Existing password requirements */}
-
               {isSignUp && (
                 <div
                   id="password-requirements"
                   className="
                     mt-2 flex items-start gap-2
                     text-xs leading-relaxed
-                    text-[var(--muted)]
+                    text-[#4F6055]
                   "
                 >
                   <Icon name="info" size={15} />
 
                   <span>
                     Use at least 6 characters with
-                    an uppercase and a lowercase
-                    letter.
+                    an uppercase and a lowercase letter.
                   </span>
                 </div>
               )}
             </div>
 
-            {/* Profile image URL — sign up only */}
+            {/* Direct Profile Photo Upload */}
 
             {isSignUp && (
-              <div>
-                <FieldLabel
-                  icon="link"
-                  htmlFor="auth-image"
-                >
-                  Profile image URL
-                </FieldLabel>
-
-                <input
-                  id="auth-image"
-                  name="image"
-                  type="url"
-                  placeholder="https://"
-                  autoComplete="url"
-                  required
-                  maxLength={2048}
-                  className={fieldClass}
-                />
-              </div>
+              <ImageUpload
+                selection={photo}
+                onChange={setPhoto}
+                required
+                disabled={pending !== null}
+              />
             )}
 
-            {/* Authentication error */}
+            {/* Error Message */}
 
             {error && (
               <div
                 role="alert"
                 className="
-                  rounded-xl
-                  border border-red-200
+                  rounded-xl border border-red-200
                   bg-red-50 px-4 py-3
-                  text-sm leading-relaxed
-                  text-red-800
+                  text-sm text-red-800
                 "
               >
                 {error}
               </div>
             )}
 
-            {/* Submit button */}
+            {/* Submit Button */}
 
             <button
               type="submit"
@@ -781,15 +691,16 @@ export function AuthForm({
                 <>
                   <span
                     className="
-                      size-4 animate-spin
-                      rounded-full border-2
-                      border-current
+                      size-4 animate-spin rounded-full
+                      border-2 border-current
                       border-t-transparent
                     "
                     aria-hidden="true"
                   />
 
-                  Please wait...
+                  {isSignUp
+                    ? "Creating account..."
+                    : "Signing in..."}
                 </>
               ) : (
                 <>
@@ -797,68 +708,39 @@ export function AuthForm({
                     ? "Create account"
                     : "Sign in"}
 
-                  <Icon name="arrow" size={20} />
+                  <Icon name="arrow" />
                 </>
               )}
             </button>
           </form>
 
-          {/* ==================================
-              DIVIDER
-          ================================== */}
+          {/* Divider */}
 
-          <div
-            className="
-              my-5 flex items-center gap-4
-            "
-          >
-            <span
-              className="
-                h-px flex-1
-                bg-[var(--ink)]/15
-              "
-            />
+          <div className="my-5 flex items-center gap-4">
+            <span className="h-px flex-1 bg-[#092C21]/15" />
 
-            <span
-              className="
-                whitespace-nowrap text-sm
-                text-[var(--muted)]
-              "
-            >
+            <span className="whitespace-nowrap text-sm text-[#4F6055]">
               Or continue with
             </span>
 
-            <span
-              className="
-                h-px flex-1
-                bg-[var(--ink)]/15
-              "
-            />
+            <span className="h-px flex-1 bg-[#092C21]/15" />
           </div>
 
-          {/* ==================================
-              GOOGLE BUTTON
-          ================================== */}
+          {/* Continue With Google */}
 
           <button
             type="button"
             onClick={signInWithGoogle}
             disabled={pending !== null}
             className="
-              flex min-h-12 w-full
-              cursor-pointer items-center
-              justify-center gap-3
-              rounded-xl
-              border border-[var(--ink)]/15
-              bg-[var(--cream)]
-              px-4 py-3
-              text-sm font-semibold
-              text-[var(--ink)]
-              shadow-sm
+              flex min-h-12 w-full cursor-pointer
+              items-center justify-center gap-3
+              rounded-xl border border-[#092C21]/15
+              bg-[#FCF9F2] px-4 py-3
+              text-sm font-semibold shadow-sm
               transition duration-300
-              hover:border-[var(--forest-green)]
-              hover:bg-white
-              hover:shadow-md
+              hover:border-[#005C47]
+              hover:bg-white hover:shadow-md
               disabled:cursor-not-allowed
               disabled:opacity-60
             "
@@ -870,17 +752,9 @@ export function AuthForm({
               : "Continue with Google"}
           </button>
 
-          {/* ==================================
-              SWITCH AUTH MODE
-          ================================== */}
+          {/* Switch Between Login and Registration */}
 
-          <p
-            className="
-              mt-6 text-center
-              text-sm leading-relaxed
-              text-[var(--muted)]
-            "
-          >
+          <p className="mt-6 text-center text-sm leading-relaxed text-[#4F6055]">
             {isSignUp
               ? "Already have an account? "
               : "New to Dorpon Studio? "}
@@ -893,11 +767,10 @@ export function AuthForm({
                 returnTo
               )}
               className="
-                font-bold
-                text-[var(--forest-green)]
+                font-bold text-[#005C47]
                 underline underline-offset-4
                 transition-colors
-                hover:text-[var(--mandarin-orange)]
+                hover:text-[#FD550A]
               "
             >
               {isSignUp

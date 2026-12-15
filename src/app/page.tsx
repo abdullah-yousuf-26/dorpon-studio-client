@@ -11,9 +11,14 @@ import {
 
 import styles from "./home-sections.module.css";
 
-/* =========================================
-   ICONS
-========================================= */
+/* Homepage images */
+
+const HOME_IMAGES = {
+  hero: "/catalog/studio.jpg",
+  category: "/catalog/explore-category.webp",
+};
+
+/* Icons */
 
 type IconName =
   | "scissors"
@@ -144,9 +149,7 @@ function Icon({
   );
 }
 
-/* =========================================
-   CATEGORY ICON SELECTION
-========================================= */
+/* Category icons */
 
 function getCategoryIcon(category: string): IconName {
   const name = category.toLowerCase();
@@ -155,15 +158,15 @@ function getCategoryIcon(category: string): IconName {
     return "droplet";
   }
 
-  if (name.includes("nail") || name.includes("manicure")) {
+  if (
+    name.includes("nail") ||
+    name.includes("manicure") ||
+    name.includes("pedicure")
+  ) {
     return "nails";
   }
 
-  if (
-    name.includes("massage") ||
-    name.includes("spa") ||
-    name.includes("pedicure")
-  ) {
+  if (name.includes("massage") || name.includes("spa")) {
     return "massage";
   }
 
@@ -190,9 +193,7 @@ function getCategoryIcon(category: string): IconName {
   return "flower";
 }
 
-/* =========================================
-   BOOKING STEPS
-========================================= */
+/* Booking process */
 
 const bookingSteps: {
   title: string;
@@ -201,8 +202,7 @@ const bookingSteps: {
 }[] = [
   {
     title: "Choose a Service",
-    description:
-      "Browse our services and find what you need.",
+    description: "Browse our services and find what you need.",
     icon: "calendar",
   },
   {
@@ -219,19 +219,14 @@ const bookingSteps: {
   },
 ];
 
-/* =========================================
-   HOMEPAGE
-========================================= */
+/* Homepage */
 
 export default async function Home() {
   const catalog = await getCatalog({ limit: "6" });
 
   return (
     <main>
-
-      {/* ==================================
-          EXISTING HERO SECTION
-      ================================== */}
+      {/* Hero Section */}
 
       <section
         className="dorpon-hero"
@@ -239,7 +234,7 @@ export default async function Home() {
       >
         <div className="dorpon-hero-image">
           <Image
-            src="/catalog/studio.jpg"
+            src={HOME_IMAGES.hero}
             alt="Warmly lit salon with mirrors and styling chairs"
             fill
             sizes="(max-width: 780px) 100vw, 65vw"
@@ -249,7 +244,6 @@ export default async function Home() {
 
         <div className="dorpon-hero-content">
           <div className="dorpon-hero-copy">
-
             <p className="dorpon-hero-eyebrow">
               Hair &amp; beauty studio · Dhaka
             </p>
@@ -276,7 +270,6 @@ export default async function Home() {
             </Link>
 
             <div className="dorpon-hero-features">
-
               <div className="dorpon-hero-feature">
                 <Icon name="scissors" size={21} />
                 <span>Expert Stylists</span>
@@ -291,24 +284,18 @@ export default async function Home() {
                 <Icon name="shield" size={21} />
                 <span>Relaxing Experience</span>
               </div>
-
             </div>
           </div>
         </div>
       </section>
 
-      {/* ==================================
-          FEATURED SERVICES
-      ================================== */}
+      {/* Featured Services */}
 
       <section
         className={styles.featuredSection}
         aria-labelledby="featured-heading"
       >
         <div className={styles.container}>
-
-          {/* Section heading */}
-
           <div className={styles.featuredHeader}>
             <div>
               <p className={styles.eyebrow}>
@@ -337,54 +324,36 @@ export default async function Home() {
             </Link>
           </div>
 
-          {/* Featured service cards */}
-
           {catalog?.services.length ? (
             <div className={styles.serviceGrid}>
-
               {catalog.services.map((service) => (
                 <article
                   key={service.id}
                   className={styles.serviceCard}
                 >
-
-                  {/* Service image */}
-
                   <div className={styles.serviceImage}>
                     <Image
                       src={serviceImage(service.image)}
                       alt={service.serviceName}
                       fill
-                      sizes="
-                        (max-width: 600px) 94vw,
-                        (max-width: 960px) 46vw,
-                        410px
-                      "
+                      sizes="(max-width: 600px) 94vw, (max-width: 960px) 46vw, 410px"
                     />
                   </div>
 
-                  {/* Card content */}
-
                   <div className={styles.serviceBody}>
                     <div className={styles.serviceInfo}>
-
                       <div className={styles.serviceIcon}>
                         <Icon
-                          name={getCategoryIcon(
-                            service.category
-                          )}
+                          name={getCategoryIcon(service.category)}
                           size={25}
                         />
                       </div>
 
                       <div className={styles.serviceText}>
                         <h3>{service.serviceName}</h3>
-
                         <p>{service.description}</p>
                       </div>
                     </div>
-
-                    {/* Price and details */}
 
                     <div className={styles.serviceFooter}>
                       <strong className={styles.servicePrice}>
@@ -409,7 +378,6 @@ export default async function Home() {
                   </div>
                 </article>
               ))}
-
             </div>
           ) : (
             <p className="empty-state">
@@ -421,21 +389,15 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ==================================
-          EXPLORE BY CATEGORY
-      ================================== */}
+      {/* Explore by Category */}
 
       {Boolean(catalog?.categories.length) && (
         <section
           className={styles.categorySection}
           aria-labelledby="category-heading"
         >
-
-          {/* Left-side content */}
-
           <div className={styles.container}>
             <div className={styles.categoryContent}>
-
               <p className={styles.eyebrow}>
                 Explore
               </p>
@@ -452,8 +414,6 @@ export default async function Home() {
                 style and needs.
               </p>
 
-              {/* Category buttons */}
-
               <ul className={styles.categoryGrid}>
                 {catalog?.categories.map((category) => (
                   <li key={category}>
@@ -461,7 +421,6 @@ export default async function Home() {
                       href={catalogPath({ category })}
                       className={styles.categoryButton}
                     >
-
                       <span className={styles.categoryIcon}>
                         <Icon
                           name={getCategoryIcon(category)}
@@ -476,7 +435,6 @@ export default async function Home() {
                       <span className={styles.categoryArrow}>
                         <Icon name="arrow" size={18} />
                       </span>
-
                     </Link>
                   </li>
                 ))}
@@ -484,23 +442,20 @@ export default async function Home() {
             </div>
           </div>
 
-          {/* Right-side salon photograph */}
+          {/* New Explore Category Image */}
 
           <div className={styles.categoryImage}>
             <Image
-              src="/catalog/studio.jpg"
+              src={HOME_IMAGES.category}
               alt="Dorpon Studio salon interior"
               fill
               sizes="(max-width: 800px) 100vw, 42vw"
             />
           </div>
-
         </section>
       )}
 
-      {/* ==================================
-          HOW BOOKING WORKS
-      ================================== */}
+      {/* How Booking Works */}
 
       <section
         id="how-it-works"
@@ -508,11 +463,7 @@ export default async function Home() {
         aria-labelledby="booking-heading"
       >
         <div className={styles.container}>
-
           <div className={styles.bookingLayout}>
-
-            {/* Left-side booking process */}
-
             <div className={styles.bookingContent}>
               <p className={styles.eyebrow}>
                 Our Process
@@ -529,20 +480,14 @@ export default async function Home() {
                 Get your appointment in just a few simple steps.
               </p>
 
-              {/* Connected booking steps */}
-
               <ol className={styles.bookingSteps}>
                 {bookingSteps.map((step, index) => (
                   <li
                     key={step.title}
                     className={styles.bookingStep}
                   >
-
                     <div className={styles.stepIcon}>
-                      <Icon
-                        name={step.icon}
-                        size={30}
-                      />
+                      <Icon name={step.icon} size={30} />
                     </div>
 
                     <div className={styles.stepText}>
@@ -552,16 +497,12 @@ export default async function Home() {
 
                       <p>{step.description}</p>
                     </div>
-
                   </li>
                 ))}
               </ol>
             </div>
 
-            {/* Right-side appointment card */}
-
             <aside className={styles.bookingCard}>
-
               <div className={styles.bookingCardIcon}>
                 <Icon name="calendar" size={48} />
               </div>
@@ -577,12 +518,10 @@ export default async function Home() {
                 Book Now
                 <Icon name="arrow" size={20} />
               </Link>
-
             </aside>
           </div>
         </div>
       </section>
-
     </main>
   );
 }

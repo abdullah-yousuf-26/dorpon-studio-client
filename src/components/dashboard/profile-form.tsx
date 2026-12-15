@@ -1,11 +1,25 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState } from "react";
 
-import { saveProfile } from "@/app/dashboard/profile/actions";
-import { AdminSubmit } from "@/components/admin/feedback";
+import {
+  useActionState,
+  useState,
+} from "react";
+
+import {
+  saveProfile,
+  type ProfileState,
+} from "@/app/dashboard/profile/actions";
+
 import type { Profile } from "@/lib/dashboard";
+
+import { AdminSubmit } from "@/components/admin/feedback";
+
+import {
+  ImageUpload,
+  type ImageSelection,
+} from "@/components/image-upload";
 
 import { FormError } from "./form-error";
 
@@ -21,9 +35,57 @@ export function ProfileForm({
 }: {
   profile: Profile;
 }) {
-  const [state, submit] = useActionState(saveProfile, {
-    error: "",
-  });
+  const [photo, setPhoto] =
+    useState<ImageSelection>({
+      file: null,
+      remove: false,
+    });
+
+  const [state, submit, pending] =
+    useActionState(
+      async (
+        previous: ProfileState,
+        form: FormData
+      ) => {
+        const selectedPhoto = photo;
+
+        if (selectedPhoto.file) {
+          form.set(
+            "image",
+            selectedPhoto.file
+          );
+
+          form.set(
+            "imageAction",
+            "replace"
+          );
+        } else {
+          form.set(
+            "imageAction",
+            selectedPhoto.remove
+              ? "remove"
+              : "keep"
+          );
+        }
+
+        setPhoto({
+          file: null,
+          remove: false,
+        });
+
+        const result = await saveProfile(
+          previous,
+          form
+        );
+
+        if (result.error) {
+          setPhoto(selectedPhoto);
+        }
+
+        return result;
+      },
+      { error: "" }
+    );
 
   return (
     <form
@@ -55,7 +117,9 @@ export function ProfileForm({
 
           <h2
             className="wrap-anywhere text-3xl"
-            style={{ fontFamily: "var(--display)" }}
+            style={{
+              fontFamily: "var(--display)",
+            }}
           >
             {profile.name}
           </h2>
@@ -66,7 +130,7 @@ export function ProfileForm({
         </div>
       </div>
 
-      {/* Profile information */}
+      {/* Profile fields */}
 
       <div className="grid gap-6 p-5 sm:p-8">
 
@@ -80,13 +144,17 @@ export function ProfileForm({
           </p>
         </div>
 
-        {/* Full name */}
+        {/* Name */}
 
         <label className="block text-sm font-semibold">
           <span className="flex items-center gap-2">
             <span className="text-[#005C47]">
-              <DashboardIcon name="user" size={19} />
+              <DashboardIcon
+                name="user"
+                size={19}
+              />
             </span>
+
             Full name
           </span>
 
@@ -97,7 +165,9 @@ export function ProfileForm({
             autoComplete="name"
             className={dashboardField}
             placeholder="Enter your full name"
-            defaultValue={state.values?.name ?? profile.name}
+            defaultValue={
+              state.values?.name ?? profile.name
+            }
           />
         </label>
 
@@ -106,8 +176,12 @@ export function ProfileForm({
         <div>
           <p className="flex items-center gap-2 text-sm font-semibold">
             <span className="text-[#005C47]">
-              <DashboardIcon name="mail" size={19} />
+              <DashboardIcon
+                name="mail"
+                size={19}
+              />
             </span>
+
             Email address
           </p>
 
@@ -116,7 +190,8 @@ export function ProfileForm({
           </p>
 
           <p className="mt-2 text-xs text-[#4F6055]">
-            Your registered email cannot be changed here.
+            Your registered email cannot be changed
+            here.
           </p>
         </div>
 
@@ -125,8 +200,12 @@ export function ProfileForm({
         <label className="block text-sm font-semibold">
           <span className="flex items-center gap-2">
             <span className="text-[#005C47]">
-              <DashboardIcon name="phone" size={19} />
+              <DashboardIcon
+                name="phone"
+                size={19}
+              />
             </span>
+
             Phone (optional)
           </span>
 
@@ -137,39 +216,44 @@ export function ProfileForm({
             autoComplete="tel"
             placeholder="Enter your phone number"
             className={dashboardField}
-            defaultValue={state.values?.phone ?? profile.phone}
+            defaultValue={
+              state.values?.phone ?? profile.phone
+            }
           />
         </label>
 
-        {/* Profile image */}
+        {/* Direct photo upload */}
 
-        <label className="block text-sm font-semibold">
-          <span className="flex items-center gap-2">
-            <span className="text-[#005C47]">
-              <DashboardIcon name="image" size={19} />
-            </span>
-            Profile image URL (optional)
-          </span>
+        <ImageUpload
+          existingImage={profile.image}
+          selection={photo}
+          onChange={setPhoto}
+          disabled={pending}
+        />
 
-          <input
-            name="image"
-            type="url"
-            maxLength={500}
-            placeholder="https://"
-            className={dashboardField}
-            defaultValue={state.values?.image ?? profile.image}
-          />
-        </label>
+        {pending && (
+          <p
+            role="status"
+            className="rounded-xl bg-[#E3F1E8] px-4 py-3 text-sm text-[#005C47]"
+          >
+            Saving your profile. Please wait...
+          </p>
+        )}
 
         <FormError message={state.error} />
 
         <div className="flex justify-end border-t border-[#005C47]/10 pt-5">
-          <AdminSubmit className={`${primaryAction} w-full sm:w-auto`}>
-            <DashboardIcon name="check" size={19} />
+          <AdminSubmit
+            className={`${primaryAction} w-full sm:w-auto`}
+          >
+            <DashboardIcon
+              name="check"
+              size={19}
+            />
+
             Save profile
           </AdminSubmit>
         </div>
-
       </div>
     </form>
   );
