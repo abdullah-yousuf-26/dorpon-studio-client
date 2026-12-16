@@ -1,7 +1,5 @@
+import { DorponLoader } from "@/components/dorpon-loader";
+
 export default function ServicesLoading() {
-  return (
-    <main className="site-container catalog-page">
-      <p className="empty-state" role="status">Loading services…</p>
-    </main>
-  );
+  return <DorponLoader message="A moment of care." />;
 }

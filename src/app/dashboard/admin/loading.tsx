@@ -1,3 +1,10 @@
+import { DorponLoader } from "@/components/dorpon-loader";
+
 export default function AdminLoading() {
-  return <p className="empty-state" role="status">Loading admin workspace…</p>;
+  return (
+    <DorponLoader
+      message="Preparing your workspace."
+      compact
+    />
+  );
 }
