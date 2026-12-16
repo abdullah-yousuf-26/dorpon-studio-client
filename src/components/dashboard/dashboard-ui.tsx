@@ -93,6 +93,8 @@ const paths: Record<DashboardIconName, ReactNode> = {
   ),
 };
 
+/* Dashboard Icon */
+
 export function DashboardIcon({
   name,
   size = 21,
@@ -118,7 +120,7 @@ export function DashboardIcon({
   );
 }
 
-/* Shared styling */
+/* Shared Styling */
 
 export const dashboardPanel =
   "min-w-0 rounded-2xl border border-[#005C47]/10 bg-[#FFFDF8] p-4 shadow-sm sm:p-5";
@@ -141,7 +143,7 @@ export const dangerAction =
 export const dashboardField =
   "mt-2 block min-h-12 w-full rounded-xl border border-[#005C47]/15 bg-[#FCF9F2] px-4 py-3 text-base text-[#092C21] outline-none transition focus:border-[#005C47] focus:ring-2 focus:ring-[#005C47]/15";
 
-/* Shared page heading */
+/* Shared Page Heading */
 
 export function DashboardHeading({
   title,
@@ -155,16 +157,27 @@ export function DashboardHeading({
   return (
     <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
+
+        {/* Workspace Label */}
+
         <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#005C47]">
           Dorpon Studio / Workspace
         </p>
 
+        {/* Updated Page Title */}
+
         <h1
           className="text-4xl font-normal leading-tight text-[#092C21] sm:text-5xl"
-          style={{ fontFamily: "var(--display)" }}
+          style={{
+            fontFamily: "var(--display)",
+            textTransform: "capitalize",
+            letterSpacing: "0.02em",
+          }}
         >
           {title}
         </h1>
+
+        {/* Page Description */}
 
         {description && (
           <p className="mt-2 text-sm leading-relaxed text-[#4F6055]">
@@ -178,7 +191,7 @@ export function DashboardHeading({
   );
 }
 
-/* Shared status badge */
+/* Shared Status Badge */
 
 export function StatusBadge({
   status,
@@ -201,12 +214,13 @@ export function StatusBadge({
       className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${colors}`}
     >
       <span className="size-1.5 rounded-full bg-current" />
+
       {status}
     </span>
   );
 }
 
-/* Shared avatar */
+/* Shared Avatar */
 
 export function DashboardAvatar({
   name,
@@ -227,7 +241,7 @@ export function DashboardAvatar({
   );
 }
 
-/* Shared empty state */
+/* Shared Empty State */
 
 export function DashboardEmpty({
   children,
@@ -239,6 +253,7 @@ export function DashboardEmpty({
       <span className="text-[#005C47]">
         <DashboardIcon name="calendar" size={30} />
       </span>
+
       {children}
     </div>
   );

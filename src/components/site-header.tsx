@@ -240,7 +240,7 @@ export function SiteHeader() {
               }
               onClick={closeMenus}
             >
-              Browse services
+              Browse Services
             </Link>
           </nav>
 

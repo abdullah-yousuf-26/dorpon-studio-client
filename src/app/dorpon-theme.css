@@ -1127,3 +1127,15 @@
     animation: none !important;
   }
 }
+
+/* Public Page Heading Typography */
+
+.dorpon-public-headings h1,
+.dorpon-public-headings h2,
+.dorpon-public-headings h3,
+.dorpon-public-headings h4,
+.dorpon-public-headings h5,
+.dorpon-public-headings h6 {
+  text-transform: capitalize;
+  letter-spacing: 0.02em;
+}

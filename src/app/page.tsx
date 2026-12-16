@@ -225,7 +225,7 @@ export default async function Home() {
   const catalog = await getCatalog({ limit: "6" });
 
   return (
-    <main>
+    <main className="dorpon-public-headings">
       {/* Hero Section */}
 
       <section
@@ -265,7 +265,7 @@ export default async function Home() {
               href="/services"
               className="dorpon-hero-cta"
             >
-              Explore salon services
+              Explore Salon Services
               <span aria-hidden="true">→</span>
             </Link>
 
@@ -306,7 +306,7 @@ export default async function Home() {
                 id="featured-heading"
                 className={styles.sectionTitle}
               >
-                Featured services
+                Featured Services
               </h2>
 
               <p className={styles.sectionDescription}>
@@ -406,7 +406,7 @@ export default async function Home() {
                 id="category-heading"
                 className={styles.sectionTitle}
               >
-                Explore by category
+                Explore by Category
               </h2>
 
               <p className={styles.sectionDescription}>
@@ -473,7 +473,7 @@ export default async function Home() {
                 id="booking-heading"
                 className={styles.sectionTitle}
               >
-                How booking works
+                How Booking Works
               </h2>
 
               <p className={styles.sectionDescription}>

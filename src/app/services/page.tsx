@@ -303,7 +303,7 @@ export default async function BrowseServicesPage({
   );
 
   return (
-    <main className={styles.servicesPage}>
+    <main className={`${styles.servicesPage} dorpon-public-headings`}>
       {/* Hero Section */}
 
       <section
@@ -333,7 +333,7 @@ export default async function BrowseServicesPage({
               id="services-heading"
               className={styles.heroTitle}
             >
-              Salon services
+              Salon Services
             </h1>
 
             <p className={styles.heroDescription}>
@@ -358,7 +358,7 @@ export default async function BrowseServicesPage({
 
           <label className={styles.filterField}>
             <span className={styles.filterLabel}>
-              Search services
+              Search Services
             </span>
 
             <div className={styles.inputWrapper}>
