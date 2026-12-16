@@ -1,0 +1,295 @@
+/* =====================================
+   DORPON STUDIO — SIGNATURE LOADER
+===================================== */
+
+.loader {
+  --loader-orange: #FD550A;
+  --loader-green: #005C47;
+  --loader-yellow: #E0F354;
+  --loader-dark: #092C21;
+  --loader-cream: #FCF9F2;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 65vh;
+  padding: 2rem;
+
+  background: var(--loader-cream);
+  color: var(--loader-dark);
+  text-align: center;
+}
+
+/* Compact dashboard version */
+
+.compact {
+  min-height: 45vh;
+  background: transparent;
+}
+
+/* Animation container */
+
+.animation {
+  position: relative;
+  display: grid;
+  place-items: center;
+
+  width: 128px;
+  height: 128px;
+}
+
+/* =====================================
+   CIRCULAR COLOR ANIMATION
+===================================== */
+
+.ring {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+}
+
+/* Holds the previously completed color */
+
+.ringBase {
+  stroke: var(--loader-dark);
+
+  animation:
+    previousColor 4s steps(1, end) infinite;
+}
+
+/* Draws the next color over the circle */
+
+.ringProgress {
+  stroke: var(--loader-orange);
+
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+
+  animation:
+    circleSweep 1s linear infinite,
+    activeColor 4s steps(1, end) infinite;
+}
+
+/* One full revolution */
+
+@keyframes circleSweep {
+  from {
+    stroke-dashoffset: 100;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Active circulating color */
+
+@keyframes activeColor {
+  0% {
+    stroke: var(--loader-orange);
+  }
+
+  25% {
+    stroke: var(--loader-green);
+  }
+
+  50% {
+    stroke: var(--loader-yellow);
+  }
+
+  75% {
+    stroke: var(--loader-dark);
+  }
+
+  100% {
+    stroke: var(--loader-orange);
+  }
+}
+
+/* Previously completed circle color */
+
+@keyframes previousColor {
+  0% {
+    stroke: var(--loader-dark);
+  }
+
+  25% {
+    stroke: var(--loader-orange);
+  }
+
+  50% {
+    stroke: var(--loader-green);
+  }
+
+  75% {
+    stroke: var(--loader-yellow);
+  }
+
+  100% {
+    stroke: var(--loader-dark);
+  }
+}
+
+/* =====================================
+   SCISSORS CUTTING ANIMATION
+===================================== */
+
+.scissors {
+  position: relative;
+
+  width: 66px;
+  height: 66px;
+
+  color: var(--loader-green);
+  overflow: visible;
+}
+
+/* Both blades rotate around the center pivot */
+
+.upperBlade,
+.lowerBlade {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+/* Upper blade movement */
+
+.upperBlade {
+  animation:
+    upperCut 1.2s ease-in-out infinite;
+}
+
+/* Lower blade movement */
+
+.lowerBlade {
+  animation:
+    lowerCut 1.2s ease-in-out infinite;
+}
+
+/* Upper blade: Open → Close → Open */
+
+@keyframes upperCut {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  42%,
+  58% {
+    transform: rotate(16deg);
+  }
+}
+
+/* Lower blade: Open → Close → Open */
+
+@keyframes lowerCut {
+  0%,
+  100% {
+    transform: rotate(10deg);
+  }
+
+  42%,
+  58% {
+    transform: rotate(-16deg);
+  }
+}
+
+/* =====================================
+   LOADING TYPOGRAPHY
+===================================== */
+
+.tagline {
+  margin: 1.4rem 0 0;
+
+  font-family: var(--display, Georgia, serif);
+  font-size: 1.65rem;
+  font-style: italic;
+  font-weight: 400;
+
+  letter-spacing: 0.02em;
+  color: var(--loader-dark);
+}
+
+.loadingText {
+  margin-top: 0.75rem;
+
+  font-size: 0.65rem;
+  font-weight: 600;
+
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+
+  color: #4F6055;
+
+  animation:
+    loadingPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes loadingPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* =====================================
+   MOBILE RESPONSIVENESS
+===================================== */
+
+@media (max-width: 640px) {
+  .loader {
+    min-height: 55vh;
+    padding: 1.5rem;
+  }
+
+  .compact {
+    min-height: 40vh;
+  }
+
+  .animation {
+    width: 108px;
+    height: 108px;
+  }
+
+  .scissors {
+    width: 56px;
+    height: 56px;
+  }
+
+  .tagline {
+    font-size: 1.4rem;
+  }
+}
+
+/* =====================================
+   REDUCED MOTION ACCESSIBILITY
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .ringBase,
+  .ringProgress,
+  .upperBlade,
+  .lowerBlade,
+  .loadingText {
+    animation: none;
+  }
+
+  .ringBase {
+    stroke: var(--loader-green);
+    opacity: 0.2;
+  }
+
+  .ringProgress {
+    stroke: var(--loader-orange);
+    stroke-dashoffset: 30;
+  }
+}

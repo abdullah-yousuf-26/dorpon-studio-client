@@ -1,3 +1,10 @@
+import { DorponLoader } from "@/components/dorpon-loader";
+
 export default function DashboardLoading() {
-  return <p className="empty-state" role="status">Loading your dashboard…</p>;
+  return (
+    <DorponLoader
+      message="Preparing your workspace."
+      compact
+    />
+  );
 }
